@@ -15,7 +15,7 @@ const ctx=vm.createContext({portalState:{currentProfile:{allowedLabs:['builder-l
   document:{getElementById:node,querySelector:()=>node('count')},
   showToast:message=>toasts.push(message),window:{open:(...args)=>{const popup={opener:'parent',location:{}};opened.push({args,popup});return popup}},
   bindClick:(id,handler)=>{node(id).click=handler},isPortalAdmin:()=>true})
-vm.runInContext(source.slice(source.indexOf('const ADMIN_PORTAL_LABS ='),source.indexOf('const PORTAL_COUNSEL_OTHER_REASON')),ctx)
+vm.runInContext(source.slice(source.indexOf('const ADMIN_PORTAL_LABS ='),source.indexOf('portalState.forcePasswordReset')),ctx)
 for(const name of ['getAllAdminPortalLabs','filterAdminPortalLabsForCurrentUser','normalizeAdminPortalLabName','normalizeAdminPortalLabList','extractAdminPortalLabList','resolveAdminPortalLabList','applyAdminPortalLabVisibility','isAdminPortalLabAllowed','openLabPlaceholder','openToolsPortal'])vm.runInContext(definitions.get(name),ctx)
 const plain=value=>JSON.parse(JSON.stringify(value))
 assert.deepEqual(plain(ctx.getAllAdminPortalLabs()).sort(),['MERGER LAB','PDF LAB','PINPOINT LAB','WORD LAB'])

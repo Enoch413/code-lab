@@ -21,7 +21,7 @@ function definition(text, name){
 }
 
 const nodeIds = ['portal-screen', 'passage-screen', 'check-screen', 'grammar-screen',
-  ...['portal-', 'drawer-'].flatMap(prefix => ['prep', 'check', 'counsel', 'study-cafe', 'grammar-lab'].map(module => prefix + module + '-btn'))]
+  ...['portal-', 'drawer-'].flatMap(prefix => ['prep', 'check', 'level-test', 'study-cafe', 'grammar-lab'].map(module => prefix + module + '-btn'))]
 const nodes = Object.fromEntries(nodeIds.map(id => [id, {
   hidden: false, disabled: false, active: false, attributes: {},
   setAttribute(key, value){ this.attributes[key] = value },
@@ -48,16 +48,16 @@ const context = vm.createContext({
 vm.runInContext([
   ...['syncGrammarAccessVisibility', 'isGrammarOnlyStudent', 'canAccessPortalScreen', 'ensurePortalScreenAccess',
     'syncRegularPortalAccessVisibility', 'restoreAppRoute', 'activatePortalScreen', 'openPrepPortal',
-    'openCheckPortal', 'openCheckSetPortal', 'openCounselFormPortal', 'openCounselHistoryTab',
+    'openCheckPortal', 'openCheckSetPortal',
     'loadCloudContentDoc', 'loadCloudSetDocs', 'syncPrepContentAfterLogin', 'ensureCheckData'].map(name => definition(source, name)),
-  definition(portal, 'openCounselPortal'), definition(prep, 'activateScreen')
+  definition(portal, 'openLevelTestPortal'), definition(prep, 'activateScreen')
 ].join('\n'), context)
 
 assert.equal(context.isGrammarOnlyStudent(), true)
 for(const screen of ['portal-screen', 'grammar-screen', 'grammar-player-screen', 'account-screen', 'password-screen']){
   assert.equal(context.canAccessPortalScreen(screen), true, screen)
 }
-for(const screen of ['class-screen', 'passage-screen', 'study-screen', 'check-screen', 'check-set-screen', 'counsel-screen', 'admin-screen', 'study-cafe-screen']){
+for(const screen of ['class-screen', 'passage-screen', 'study-screen', 'check-screen', 'check-set-screen', 'level-test-screen', 'admin-screen', 'study-cafe-screen']){
   assert.equal(context.canAccessPortalScreen(screen), false, screen)
   context.restoreAppRoute({ screenId: screen })
 }
@@ -69,7 +69,7 @@ context.activateScreen('passage-screen')
 assert.equal(nodes['check-screen'].active, false)
 assert.equal(nodes['passage-screen'].active, false)
 context.syncRegularPortalAccessVisibility()
-assert.ok(['prep', 'check', 'counsel', 'study-cafe'].every(module => nodes['portal-' + module + '-btn'].hidden && nodes['drawer-' + module + '-btn'].hidden))
+assert.ok(['prep', 'check', 'level-test', 'study-cafe'].every(module => nodes['portal-' + module + '-btn'].hidden && nodes['drawer-' + module + '-btn'].hidden))
 context.syncGrammarAccessVisibility()
 assert.equal(nodes['portal-grammar-lab-btn'].hidden, false)
 assert.equal(nodes['portal-grammar-lab-btn'].attributes['aria-hidden'], 'false')
@@ -77,7 +77,7 @@ assert.equal(nodes['portal-grammar-lab-btn'].disabled, true, 'Class membership d
 state.currentProfile.grammarAccessMode = 'all'
 context.syncGrammarAccessVisibility()
 assert.equal(nodes['portal-grammar-lab-btn'].disabled, false)
-for(const name of ['openPrepPortal', 'openCheckPortal', 'openCheckSetPortal', 'openCounselPortal', 'openCounselFormPortal', 'openCounselHistoryTab']){
+for(const name of ['openPrepPortal', 'openCheckPortal', 'openCheckSetPortal', 'openLevelTestPortal']){
   const before = redirects
   await context[name]()
   assert.equal(redirects, before + 1, name + ' must stop before reading data')

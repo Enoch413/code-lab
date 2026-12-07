@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./rotation_prep.css?v=20261022-prep-watch-ui-02">
+<link rel="stylesheet" href="./rotation_prep.css?v=20261207-level-test-01">
 </head>
 <body>
 <a class="skip-link" href="#app-main">본문으로 건너뛰기</a>
@@ -47,7 +47,7 @@
     <button class="app-drawer-link" type="button" data-drawer-action="prep" id="drawer-prep-btn"><span>PREP</span><span>›</span></button>
     <button class="app-drawer-link" type="button" data-drawer-action="check" id="drawer-check-btn"><span>CHECK</span><span>›</span></button>
     <button class="app-drawer-link hidden" type="button" data-drawer-action="grammar-lab" id="drawer-grammar-lab-btn"><span>GRAMMAR</span><span>›</span></button>
-    <button class="app-drawer-link" type="button" data-drawer-action="counsel" id="drawer-counsel-btn"><span>COUNSEL</span><span>›</span></button>
+    <button class="app-drawer-link" type="button" data-drawer-action="level-test" id="drawer-level-test-btn"><span>레벨테스트</span><span>›</span></button>
     <button class="app-drawer-link hidden" type="button" data-drawer-action="admin" id="drawer-admin-btn"><span>ADMIN</span><span>›</span></button>
   </div>
 
@@ -137,9 +137,9 @@
       <div class="portal-title">GRAMMAR</div>
       <div class="portal-desc"></div>
     </button>
-    <button class="portal-card portal-card-counsel" type="button" id="portal-counsel-btn">
-      <div class="portal-kicker">상담</div>
-      <div class="portal-title">COUNSEL</div>
+    <button class="portal-card portal-card-level-test" type="button" id="portal-level-test-btn">
+      <div class="portal-kicker">레벨테스트</div>
+      <div class="portal-title">LEVEL TEST</div>
       <div class="portal-desc"></div>
     </button>
     <button class="portal-card portal-card-admin hidden" type="button" id="portal-admin-btn">
@@ -289,120 +289,28 @@
   </section>
 </div>
 
-<div class="screen" id="counsel-screen">
+<div class="screen" id="level-test-screen">
   <div class="screen-nav">
-    <button class="btn btn-ghost btn-sm" type="button" id="counsel-back-btn">메인</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="level-test-back-btn">메인</button>
   </div>
-
-  <div class="hd"><h1>COUNSEL</h1></div>
-
-  <div class="portal-grid counsel-grid">
-    <button class="portal-card portal-card-career" type="button" data-counsel-type="career">
-      <div class="portal-kicker">진로상담</div>
-      <div class="portal-title">CAREER</div>
-      <div class="portal-desc"></div>
-    </button>
-    <button class="portal-card portal-card-life" type="button" data-counsel-type="life">
-      <div class="portal-kicker">인생상담</div>
-      <div class="portal-title">LIFE</div>
-      <div class="portal-desc"></div>
-    </button>
-    <button class="portal-card portal-card-withdrawal" type="button" data-counsel-type="withdrawal">
-      <div class="portal-kicker">퇴원상담</div>
-      <div class="portal-title">WITHDRAWAL</div>
-      <div class="portal-desc"></div>
-    </button>
-    <button class="portal-card portal-card-history hidden" type="button" id="counsel-history-tab-btn">
-      <div class="portal-kicker">상담내역</div>
-      <div class="portal-title">HISTORY</div>
-      <div class="portal-desc"></div>
-    </button>
+  <div class="hd"><h1>레벨테스트</h1><span class="sub">LEVEL TEST</span></div>
+  <div class="portal-grid level-test-grid">
+    <a class="portal-card level-test-link" id="level-test-vocabulary" href="https://vocacode-level-test.nimbler413.chatgpt.site/" target="_blank" rel="noopener noreferrer">
+      <div class="portal-kicker">VOCABULARY</div>
+      <h2 class="portal-title">어휘 레벨테스트</h2>
+      <p class="portal-desc">새 탭에서 열립니다.</p>
+    </a>
+    <a class="portal-card level-test-link" id="level-test-grammar" href="https://grammarcode-diagnosis.nimbler413.chatgpt.site/" target="_blank" rel="noopener noreferrer">
+      <div class="portal-kicker">GRAMMAR</div>
+      <h2 class="portal-title">문법 레벨테스트</h2>
+      <p class="portal-desc">새 탭에서 열립니다.</p>
+    </a>
+    <section class="portal-card level-test-coming-soon" aria-labelledby="level-test-syntax-title">
+      <div class="portal-kicker">SYNTAX</div>
+      <h2 class="portal-title" id="level-test-syntax-title">구문 레벨테스트</h2>
+      <p class="portal-desc">준비 중</p>
+    </section>
   </div>
-</div>
-
-<div class="screen" id="counsel-history-screen">
-  <div class="screen-nav">
-    <button class="btn btn-ghost btn-sm" type="button" id="counsel-history-back-btn">상담 선택</button>
-    <button class="btn btn-ghost btn-sm" type="button" id="counsel-history-home-btn">메인</button>
-  </div>
-
-  <div class="hd"><h1>HISTORY</h1></div>
-
-  <section class="group counsel-history-panel counsel-history-card" id="counsel-history-panel">
-    <div class="group-title">
-      <h2>상담 신청 내역</h2>
-      <span class="group-count" id="counsel-history-count">0</span>
-    </div>
-    <div class="admin-list counsel-history-list" id="counsel-history-list"></div>
-  </section>
-</div>
-
-<div class="screen" id="counsel-form-screen">
-  <div class="screen-nav">
-    <button class="btn btn-ghost btn-sm" type="button" id="counsel-form-back-btn">상담 선택</button>
-    <button class="btn btn-ghost btn-sm" type="button" id="counsel-form-home-btn">메인</button>
-  </div>
-
-  <div class="hd"><h1 id="counsel-form-title">COUNSEL</h1></div>
-
-  <section class="group counsel-form-panel counsel-form-card">
-    <div class="group-title">
-      <h2 id="counsel-form-heading">상담 신청서</h2>
-      <span class="group-count" id="counsel-form-type-badge">COUNSEL</span>
-    </div>
-    <div class="counsel-form-grid">
-      <label class="counsel-field">
-        <span>상담사유</span>
-        <select id="counsel-reason-select">
-          <option value="">상담사유 선택</option>
-        </select>
-        <input class="hidden" type="text" id="counsel-reason-other-input" maxlength="80" placeholder="상담사유를 직접 입력해 주세요">
-      </label>
-      <label class="counsel-field">
-        <span>상담날짜시간</span>
-        <div class="counsel-datetime-grid">
-          <input type="date" id="counsel-date-input">
-          <select id="counsel-time-select">
-            <option value="">시간 선택</option>
-          </select>
-        </div>
-        <input type="hidden" id="counsel-datetime-input">
-        <small class="counsel-field-help" id="counsel-datetime-help"></small>
-      </label>
-      <label class="counsel-field counsel-field-wide">
-        <span>상담내용</span>
-        <textarea id="counsel-content-input" maxlength="600" placeholder="상담받고 싶은 내용을 짧게 적어주세요."></textarea>
-      </label>
-      <div class="counsel-withdrawal-fields hidden" id="counsel-withdrawal-fields">
-        <div class="counsel-check-group">
-          <span>현재 수강 과목</span>
-          <div class="counsel-check-options">
-            <label><input type="checkbox" name="counsel-current-subjects" value="영어"> 영어</label>
-            <label><input type="checkbox" name="counsel-current-subjects" value="수학"> 수학</label>
-            <label><input type="checkbox" name="counsel-current-subjects" value="과학"> 과학</label>
-          </div>
-        </div>
-        <div class="counsel-check-group">
-          <span>퇴원 희망 과목</span>
-          <div class="counsel-check-options">
-            <label><input type="checkbox" name="counsel-withdrawal-subjects" value="영어"> 영어</label>
-            <label><input type="checkbox" name="counsel-withdrawal-subjects" value="수학"> 수학</label>
-            <label><input type="checkbox" name="counsel-withdrawal-subjects" value="과학"> 과학</label>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="counsel-form-actions">
-      <div class="counsel-withdrawal-notice hidden" id="counsel-withdrawal-notice">
-        <strong>퇴원 상담 신청 전 꼭 확인해주세요.</strong>
-        <span>우리 학원은 퇴원 신청 후 바로 퇴원되지 않습니다.</span>
-        <span>퇴원을 희망하는 경우, 먼저 담당 선생님과 학생 대면 상담을 진행해야 하며, 이후 학부모 전화 상담까지 완료되어야 최종 퇴원 처리됩니다.</span>
-        <span>위 내용을 충분히 확인한 후 퇴원 상담을 신청해 주세요.</span>
-      </div>
-      <div class="counsel-form-status" id="counsel-form-status"></div>
-      <button class="btn btn-blue" type="button" id="counsel-submit-btn">상담 신청 제출</button>
-    </div>
-  </section>
 </div>
 
 <div class="screen" id="account-screen">
@@ -915,10 +823,6 @@
         <div class="grammar-progress-admin-status" id="admin-grammar-progress-status"></div>
       </section>
     </section>
-    <section class="group">
-      <div class="group-title"><h2>상담 요청</h2><span class="group-count" id="admin-counsel-count">0</span></div>
-      <div class="admin-list" id="admin-counsel-list"></div>
-    </section>
   </div>
 </div>
 
@@ -1005,8 +909,8 @@
 <script src="./rotation_prep_bundle.js?v=20261022-prep-watch-01"></script>
 <script src="./rotation_prep_passages.js?v=20261022-prep-watch-01"></script>
 <script src="./rotation_prep_ui.js?v=20261109-check-classes-01"></script>
-<script src="./rotation_portal.js?v=20261109-check-classes-01"></script>
+<script src="./rotation_portal.js?v=20261207-level-test-01"></script>
 <script src="./grammar_catalog.js?v=20260722-grammar-progress-07"></script>
-<script src="./rotation_portal_enhancements.js?v=20261109-check-classes-01"></script>
+<script src="./rotation_portal_enhancements.js?v=20261207-level-test-01"></script>
 </body>
 </html>

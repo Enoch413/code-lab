@@ -11,11 +11,6 @@ const PORTAL_CLOUD_SET_COLLECTIONS = {
 const PORTAL_CLASS_CATALOG_DOC = 'prep-classes'
 const PORTAL_PREP_VIDEO_PROGRESS_COLLECTION = 'prepVideoProgress'
 const PORTAL_GRAMMAR_VIDEO_PROGRESS_COLLECTION = 'grammarVideoProgress'
-const PORTAL_COUNSEL_REQUEST_COLLECTION = 'counselRequests'
-const PORTAL_COUNSEL_SLOT_COLLECTION = 'counselSlots'
-const PORTAL_COUNSEL_SLOT_MINUTES = 30
-const PORTAL_COUNSEL_START_MINUTES = 16 * 60
-const PORTAL_COUNSEL_END_MINUTES = (22 * 60) - PORTAL_COUNSEL_SLOT_MINUTES
 const PORTAL_STUDY_CAFE_DEFAULT_URL = 'https://study-lab--code-lab-2584c.asia-east1.hosted.app/study-lab'
 const PORTAL_STUDY_CAFE_AUTH_REQUEST = 'code-lab-study-auth-request'
 const PORTAL_STUDY_CAFE_AUTH_RESPONSE = 'code-lab-study-auth-response'
@@ -32,8 +27,6 @@ const PORTAL_ENHANCEMENT_KEYS = {
   prepVideoProgress: 'rotation_portal_prep_video_progress_v1',
   grammarVideoProgress: 'rotation_portal_grammar_video_progress_v1',
   grammarProgressPendingPrefix: 'rotation_portal_grammar_pending_v1_',
-  counselRequests: 'rotation_portal_counsel_requests_v1',
-  counselSlots: 'rotation_portal_counsel_slots_v1'
 }
 
 const PREP_SCREEN_IDS = [
@@ -49,10 +42,8 @@ const CHROME_SCREEN_TITLES = {
   'portal-screen': { title: 'CODE LAB', sub: '홈' },
   'grammar-screen': { title: 'GRAMMAR', sub: '레벨 선택' },
   'grammar-player-screen': { title: 'GRAMMAR', sub: '영상 학습' },
+  'level-test-screen': { title: 'LEVEL TEST', sub: '레벨테스트 선택' },
   'study-cafe-screen': { title: 'STUDY CAFE', sub: 'STUDY LAB 연결' },
-  'counsel-screen': { title: 'COUNSEL', sub: '상담 선택' },
-  'counsel-history-screen': { title: 'HISTORY', sub: '상담 신청 내역' },
-  'counsel-form-screen': { title: 'COUNSEL', sub: '상담 신청' },
   'account-screen': { title: 'CODE LAB', sub: '회원정보' },
   'password-screen': { title: 'CODE LAB', sub: '비밀번호 변경' },
   'admin-portal-screen': { title: 'TOOLS', sub: '허브' },
@@ -71,10 +62,8 @@ const CHROME_BREADCRUMBS = {
   'portal-screen': ['CODE LAB', 'HOME'],
   'grammar-screen': ['CODE LAB', 'GRAMMAR'],
   'grammar-player-screen': ['CODE LAB', 'GRAMMAR', 'VIDEO'],
+  'level-test-screen': ['CODE LAB', 'LEVEL TEST'],
   'study-cafe-screen': ['CODE LAB', 'STUDY CAFE'],
-  'counsel-screen': ['CODE LAB', 'COUNSEL'],
-  'counsel-history-screen': ['CODE LAB', 'COUNSEL', 'HISTORY'],
-  'counsel-form-screen': ['CODE LAB', 'COUNSEL', 'FORM'],
   'account-screen': ['CODE LAB', '회원정보'],
   'password-screen': ['CODE LAB', '비밀번호 변경'],
   'admin-portal-screen': ['CODE LAB', 'TOOLS'],
@@ -105,64 +94,6 @@ const ADMIN_PORTAL_LAB_BUTTON_IDS = {
 
 const ADMIN_PORTAL_LAB_COUNT = Object.keys(ADMIN_PORTAL_LABS).length
 
-const PORTAL_COUNSEL_OTHER_REASON = '__other__'
-const PORTAL_COUNSEL_TYPES = {
-  career: {
-    key: 'career',
-    title: 'CAREER',
-    label: '진로상담',
-    reasonOptions: [
-      '진로를 잘 모르겠어요',
-      '내 강점을 알고 싶어요',
-      '내가 좋아하는 일을 찾고 싶어요',
-      '고등학교 선택이 고민돼요',
-      '학과 선택이 고민돼요',
-      '과목 선택이 고민돼요',
-      '성적에 맞는 진로가 궁금해요',
-      '원하는 직업이 있어요',
-      '공부 방향이 고민돼요',
-      '아직 꿈이 없어요'
-    ]
-  },
-  life: {
-    key: 'life',
-    title: 'LIFE',
-    label: '인생상담',
-    reasonOptions: [
-      '요즘 마음이 힘들어요',
-      '고민이 많아요',
-      '스트레스를 많이 받아요',
-      '자신감이 없어요',
-      '친구 관계가 힘들어요',
-      '가족 문제로 힘들어요',
-      '공부와 생활의 균형이 어려워요',
-      '자꾸 불안해져요',
-      '집중이 잘 안 돼요',
-      '의욕이 없어요',
-      '미래가 걱정돼요',
-      '혼자 해결하기 어려워요',
-      '누군가와 이야기하고 싶어요',
-      '위로가 필요해요'
-    ]
-  },
-  withdrawal: {
-    key: 'withdrawal',
-    title: 'WITHDRAWAL',
-    label: '퇴원상담',
-    reasonOptions: [
-      '시간이 안 맞아요',
-      '공부 방향을 바꿨어요',
-      '수업의 난이도가 안 맞아요',
-      '수업 방식이 나랑 안 맞아요',
-      '성적의 변화가 없어요',
-      '학교 공부가 너무 바빠요',
-      '집이 멀어요',
-      '이사/전학 가요',
-      '목표를 이뤄서 그만해요'
-    ]
-  }
-}
-
 portalState.forcePasswordReset = false
 portalState.contentMeta = portalState.contentMeta || {}
 portalState.currentQuestionIssues = portalState.currentQuestionIssues || []
@@ -180,10 +111,6 @@ portalState.checkSyncPromise = null
 portalState.prepSetInventory = portalState.prepSetInventory || []
 portalState.checkSetInventory = portalState.checkSetInventory || []
 portalState.checkSetRegradeDocId = portalState.checkSetRegradeDocId || ''
-portalState.currentCounselType = portalState.currentCounselType || ''
-portalState.currentCounselEditId = portalState.currentCounselEditId || ''
-portalState.currentCounselEditRecord = portalState.currentCounselEditRecord || null
-portalState.myCounselRequests = portalState.myCounselRequests || []
 portalState.studyCafe = portalState.studyCafe || {
   frameUrl: '',
   frameOrigin: '',
@@ -444,7 +371,7 @@ function inferPortalButtonIconKey(node){
   if(action === 'logout' || label.indexOf('로그아웃') >= 0 || id.indexOf('logout') >= 0) return 'logout'
   if(action === 'home' || label.indexOf('메인') >= 0 || label.indexOf('홈') >= 0 || label === 'home' || id.indexOf('home') >= 0) return 'home'
   if(action === 'account' || label.indexOf('회원정보') >= 0 || id.indexOf('account') >= 0) return 'user'
-  if(label.indexOf('이전') >= 0 || label.indexOf('반 목록으로') >= 0 || label.indexOf('상담 선택') >= 0 || id.indexOf('back') >= 0) return 'back'
+  if(label.indexOf('이전') >= 0 || label.indexOf('반 목록으로') >= 0 || id.indexOf('back') >= 0) return 'back'
   if(label.indexOf('새로고침') >= 0 || id.indexOf('refresh') >= 0) return 'refresh'
   if(label.indexOf('비밀번호') >= 0 || id.indexOf('password') >= 0) return 'password'
   if(label.indexOf('반 변경') >= 0 || id.indexOf('change-class') >= 0 || id.indexOf('class-btn') >= 0 || id.indexOf('class-picker') >= 0) return 'class'
@@ -578,11 +505,6 @@ function bindPortalEnhancementEvents(){
     })
   })
 
-  Array.from(document.querySelectorAll('[data-counsel-type]')).forEach(function(button){
-    button.addEventListener('click', function(){
-      openCounselFormPortal(button.dataset.counselType || '')
-    })
-  })
   bindClick('portal-study-cafe-btn', openStudyCafePortal)
   bindClick('portal-grammar-lab-btn', openGrammarPortal)
   bindClick('grammar-back-btn', showPortalScreen)
@@ -678,45 +600,6 @@ function bindPortalEnhancementEvents(){
   if(studyCafeFrame){
     studyCafeFrame.addEventListener('load', handleStudyCafeFrameLoad)
   }
-  bindClick('counsel-history-tab-btn', openCounselHistoryTab)
-  bindClick('counsel-history-back-btn', openCounselPortal)
-  bindClick('counsel-history-home-btn', showPortalScreen)
-
-  bindClick('counsel-form-back-btn', openCounselPortal)
-  bindClick('counsel-form-home-btn', showPortalScreen)
-  bindClick('counsel-submit-btn', submitCounselRequest)
-  const counselReasonSelect = document.getElementById('counsel-reason-select')
-  if(counselReasonSelect){
-    counselReasonSelect.addEventListener('change', syncCounselReasonOtherVisibility)
-  }
-  const counselDateTimeInput = document.getElementById('counsel-datetime-input')
-  if(counselDateTimeInput){
-    counselDateTimeInput.addEventListener('change', function(){
-      validateCounselDateTimeSelection(true)
-    })
-    counselDateTimeInput.addEventListener('input', function(){
-      validateCounselDateTimeSelection(false)
-    })
-  }
-  const counselDateInput = document.getElementById('counsel-date-input')
-  if(counselDateInput){
-    counselDateInput.addEventListener('change', function(){
-      syncCounselDateTimeValue()
-      validateCounselDateTimeSelection(true)
-    })
-    counselDateInput.addEventListener('input', function(){
-      syncCounselDateTimeValue()
-      validateCounselDateTimeSelection(false)
-    })
-  }
-  const counselTimeSelect = document.getElementById('counsel-time-select')
-  if(counselTimeSelect){
-    counselTimeSelect.addEventListener('change', function(){
-      syncCounselDateTimeValue()
-      validateCounselDateTimeSelection(true)
-    })
-  }
-
   bindClick('account-prep-btn', function(){
     closeAppDrawer()
     openPrepPortal()
@@ -981,7 +864,7 @@ function ensurePortalScreenAccess(screenId){
 
 function syncRegularPortalAccessVisibility(){
   const restricted = isGrammarOnlyStudent()
-  ;['prep', 'check', 'counsel', 'study-cafe'].forEach(function(module){
+  ;['prep', 'check', 'level-test', 'study-cafe'].forEach(function(module){
     ;['portal-', 'drawer-'].forEach(function(prefix){
       const node = document.getElementById(prefix + module + '-btn')
       if(!node) return
@@ -1151,7 +1034,7 @@ function runDrawerAction(action){
   if(action === 'home') return showPortalScreen()
   if(action === 'prep') return openPrepPortal()
   if(action === 'check') return openCheckPortal()
-  if(action === 'counsel') return openCounselPortal()
+  if(action === 'level-test') return openLevelTestPortal()
   if(action === 'study-cafe') return openStudyCafePortal()
   if(action === 'grammar-lab') return openGrammarPortal()
   if(action === 'admin') return openAdminPortal()
@@ -2939,26 +2822,9 @@ function buildCheckClassSelectionBreadcrumb(screenId){
   return parts
 }
 
-function buildCounselBreadcrumb(screenId){
-  const parts = ['HOME', 'COUNSEL']
-  if(screenId === 'counsel-history-screen'){
-    parts.push('HISTORY')
-    return parts
-  }
-  if(screenId === 'counsel-form-screen'){
-    const typeInfo = getCounselTypeInfo(portalState.currentCounselType || '')
-    parts.push(typeInfo && typeInfo.title ? typeInfo.title : 'COUNSEL')
-    return parts
-  }
-  return parts
-}
-
 function getAppBreadcrumb(screenId){
   if((screenId === 'class-screen' || screenId === 'class-auth-screen') && isCheckClassSelectionContext()){
     return buildCheckClassSelectionBreadcrumb(screenId)
-  }
-  if(screenId === 'counsel-screen' || screenId === 'counsel-history-screen' || screenId === 'counsel-form-screen'){
-    return buildCounselBreadcrumb(screenId)
   }
   if(PREP_SCREEN_IDS.indexOf(screenId) >= 0){
     return buildPrepBreadcrumb(screenId)
@@ -2970,6 +2836,7 @@ function getAppBreadcrumb(screenId){
     const grammarContext = getCurrentGrammarUnitContext()
     return ['HOME', 'GRAMMAR', grammarContext && grammarContext.unit ? grammarContext.unit.title : 'VIDEO']
   }
+  if(screenId === 'level-test-screen') return ['HOME', 'LEVEL TEST']
   if(screenId === 'portal-screen') return ['HOME']
   if(screenId === 'study-cafe-screen') return ['HOME', 'STUDY CAFE']
   if(screenId === 'account-screen') return ['HOME', 'MY INFO']
@@ -3110,8 +2977,8 @@ function navigateAppChromeBreadcrumb(screenId, index, label){
     openGrammarPortal()
     return
   }
-  if(target === 'COUNSEL'){
-    openCounselPortal()
+  if(target === 'LEVEL TEST'){
+    openLevelTestPortal()
     return
   }
   if(target === 'STUDY CAFE'){
@@ -3183,9 +3050,6 @@ function captureAppRoute(screenId){
   if(screenId === 'check-set-screen' && portalState.currentCheckSet){
     route.checkSetId = portalState.currentCheckSet.id
   }
-  if(screenId === 'counsel-form-screen'){
-    route.counselType = portalState.currentCounselType || ''
-  }
   if(screenId === 'password-screen'){
     route.force = !!portalState.forcePasswordReset
   }
@@ -3215,6 +3079,7 @@ function restoreAppRoute(route){
     restoreFallbackRoute('portal-screen')
     return
   }
+  if(['counsel-screen', 'counsel-history-screen', 'counsel-form-screen'].indexOf(route.screenId) >= 0) return openLevelTestPortal()
   if(!ensurePortalScreenAccess(route.screenId)) return
   if(route.screenId === 'class-screen' && route.checkClassPicker) return openCheckClassPicker()
 
@@ -3233,10 +3098,8 @@ function restoreAppRoute(route){
     if(route.grammarUnitId) return openGrammarUnit(route.grammarUnitId, { partIndex: route.grammarPartIndex })
     return openGrammarPortal(route.grammarLevelId || 'lv01')
   }
+  if(route.screenId === 'level-test-screen') return openLevelTestPortal()
   if(route.screenId === 'study-cafe-screen') return openStudyCafePortal()
-  if(route.screenId === 'counsel-screen') return openCounselPortal()
-  if(route.screenId === 'counsel-history-screen') return openCounselHistoryTab()
-  if(route.screenId === 'counsel-form-screen') return openCounselFormPortal(route.counselType || 'career')
   if(route.screenId === 'account-screen') return openAccountScreen()
   if(route.screenId === 'password-screen') return openPasswordScreen(!!route.force)
   if(route.screenId === 'admin-portal-screen') return openToolsPortal()
@@ -4801,1036 +4664,6 @@ function writeLocalQuestionIssues(rows){
   localStorage.setItem(PORTAL_ENHANCEMENT_KEYS.issues, JSON.stringify(rows))
 }
 
-function normalizeCounselType(value){
-  const key = String(value || '').trim().toLowerCase()
-  return PORTAL_COUNSEL_TYPES[key] ? key : 'career'
-}
-
-function getCounselTypeInfo(value){
-  return PORTAL_COUNSEL_TYPES[normalizeCounselType(value)]
-}
-
-function normalizeCounselSubjectList(values){
-  const allowed = ['영어', '수학', '과학']
-  return Array.from(new Set((Array.isArray(values) ? values : []).map(function(value){
-    return String(value || '').trim()
-  }).filter(function(value){
-    return allowed.indexOf(value) >= 0
-  })))
-}
-
-function buildCounselTimeOptionsHtml(){
-  const options = ['<option value="">시간 선택</option>']
-  for(let minutes = PORTAL_COUNSEL_START_MINUTES; minutes <= PORTAL_COUNSEL_END_MINUTES; minutes += PORTAL_COUNSEL_SLOT_MINUTES){
-    const hourText = String(Math.floor(minutes / 60)).padStart(2, '0')
-    const minuteText = String(minutes % 60).padStart(2, '0')
-    const value = hourText + ':' + minuteText
-    options.push('<option value="' + value + '">' + value + '</option>')
-  }
-  return options.join('')
-}
-
-function buildCounselRequestDocId(userId){
-  const safeUserId = sanitizeId(String(userId || '').trim()) || 'user'
-  return safeUserId + '__' + Date.now() + '__' + Math.random().toString(36).slice(2, 8)
-}
-
-function getCurrentCounselUserId(){
-  const profile = portalState.currentProfile || {}
-  const authUser = portalState.currentUser || {}
-  return String(authUser.uid || profile.uid || profile.id || '').trim()
-}
-
-function setCounselFormStatus(message, isError){
-  const node = document.getElementById('counsel-form-status')
-  if(!node) return
-  node.textContent = String(message || '').trim()
-  node.style.color = isError ? 'var(--red)' : 'var(--ink2)'
-}
-
-function openCounselFormPortal(type){
-  if(!ensurePortalScreenAccess('counsel-form-screen')) return
-  if(!portalState.currentUser){
-    showAuthScreen('')
-    return
-  }
-  const typeInfo = getCounselTypeInfo(type)
-  portalState.currentCounselType = typeInfo.key
-  portalState.currentCounselEditId = ''
-  portalState.currentCounselEditRecord = null
-  updatePortalUserCard()
-  renderCounselForm(typeInfo)
-  activatePortalScreen('counsel-form-screen')
-}
-
-function renderCounselForm(typeInfo, existingRecord){
-  const info = typeInfo || getCounselTypeInfo(portalState.currentCounselType)
-  const record = existingRecord || null
-  const isEditMode = !!record
-  setElementTextSafe('counsel-form-title', info.title)
-  setElementTextSafe('counsel-form-heading', info.label + (isEditMode ? ' 수정서' : ' 신청서'))
-  setElementTextSafe('counsel-form-type-badge', info.title)
-  const reasonSelect = document.getElementById('counsel-reason-select')
-  const reasonOtherInput = document.getElementById('counsel-reason-other-input')
-  const dateInput = document.getElementById('counsel-date-input')
-  const timeSelect = document.getElementById('counsel-time-select')
-  const datetimeInput = document.getElementById('counsel-datetime-input')
-  const contentInput = document.getElementById('counsel-content-input')
-  const submitButton = document.getElementById('counsel-submit-btn')
-  if(reasonSelect){
-    const options = Array.isArray(info.reasonOptions) ? info.reasonOptions : []
-    reasonSelect.innerHTML = '<option value="">상담사유 선택</option>' +
-      options.map(function(option){
-        return '<option value="' + escapeHtml(option) + '">' + escapeHtml(option) + '</option>'
-      }).join('') +
-      '<option value="' + PORTAL_COUNSEL_OTHER_REASON + '">기타(직접입력)</option>'
-    reasonSelect.value = ''
-  }
-  if(reasonOtherInput){
-    reasonOtherInput.value = ''
-    reasonOtherInput.classList.add('hidden')
-  }
-  if(dateInput) dateInput.value = ''
-  if(timeSelect){
-    timeSelect.innerHTML = buildCounselTimeOptionsHtml()
-    timeSelect.value = ''
-  }
-  if(datetimeInput) datetimeInput.value = ''
-  if(contentInput) contentInput.value = ''
-  resetCounselWithdrawalFields(info.key === 'withdrawal')
-  if(submitButton) submitButton.textContent = isEditMode ? '상담 수정 저장' : '상담 신청 제출'
-  if(record) applyCounselRequestToForm(record, info)
-  validateCounselDateTimeSelection(false)
-  setCounselFormStatus('', false)
-}
-
-function splitCounselRequestedAt(value){
-  const raw = String(value || '').trim()
-  if(!raw) return { date: '', time: '' }
-  if(raw.indexOf('T') >= 0){
-    return {
-      date: raw.slice(0, 10),
-      time: raw.slice(11, 16)
-    }
-  }
-  const date = new Date(raw)
-  if(Number.isNaN(date.getTime())) return { date: '', time: '' }
-  return {
-    date: [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0')
-    ].join('-'),
-    time: [
-      String(date.getHours()).padStart(2, '0'),
-      String(date.getMinutes()).padStart(2, '0')
-    ].join(':')
-  }
-}
-
-function setCounselSubjectChecks(name, values){
-  const selected = normalizeCounselSubjectList(values)
-  Array.from(document.querySelectorAll('input[name="' + name + '"]')).forEach(function(input){
-    input.checked = selected.indexOf(String(input.value || '').trim()) >= 0
-  })
-}
-
-function applyCounselRequestToForm(record, typeInfo){
-  const info = typeInfo || getCounselTypeInfo(record && record.type)
-  const reasonSelect = document.getElementById('counsel-reason-select')
-  const reasonOtherInput = document.getElementById('counsel-reason-other-input')
-  const dateInput = document.getElementById('counsel-date-input')
-  const timeSelect = document.getElementById('counsel-time-select')
-  const contentInput = document.getElementById('counsel-content-input')
-  const reasonChoice = String(record && record.reasonChoice || '').trim()
-  const reason = String(record && record.reason || '').trim()
-  const options = Array.isArray(info.reasonOptions) ? info.reasonOptions : []
-  if(reasonSelect){
-    if(options.indexOf(reasonChoice) >= 0){
-      reasonSelect.value = reasonChoice
-    }else if(options.indexOf(reason) >= 0){
-      reasonSelect.value = reason
-    }else{
-      reasonSelect.value = PORTAL_COUNSEL_OTHER_REASON
-    }
-  }
-  if(reasonOtherInput){
-    const isOther = reasonSelect && reasonSelect.value === PORTAL_COUNSEL_OTHER_REASON
-    reasonOtherInput.classList.toggle('hidden', !isOther)
-    reasonOtherInput.value = isOther ? reason : ''
-  }
-  const parts = splitCounselRequestedAt(record && record.requestedAt)
-  if(dateInput) dateInput.value = parts.date
-  if(timeSelect) timeSelect.value = parts.time
-  syncCounselDateTimeValue()
-  if(contentInput) contentInput.value = String(record && record.content || '').trim()
-  setCounselSubjectChecks('counsel-current-subjects', record && record.currentSubjects)
-  setCounselSubjectChecks('counsel-withdrawal-subjects', record && record.withdrawalSubjects)
-}
-
-function resetCounselWithdrawalFields(shouldShow){
-  const panel = document.getElementById('counsel-withdrawal-fields')
-  if(panel) panel.classList.toggle('hidden', !shouldShow)
-  const notice = document.getElementById('counsel-withdrawal-notice')
-  if(notice) notice.classList.toggle('hidden', !shouldShow)
-  Array.from(document.querySelectorAll('input[name="counsel-current-subjects"], input[name="counsel-withdrawal-subjects"]')).forEach(function(input){
-    input.checked = false
-  })
-}
-
-function getCheckedCounselSubjects(name){
-  return normalizeCounselSubjectList(Array.from(document.querySelectorAll('input[name="' + name + '"]:checked')).map(function(input){
-    return input.value
-  }))
-}
-
-function syncCounselReasonOtherVisibility(){
-  const reasonSelect = document.getElementById('counsel-reason-select')
-  const reasonOtherInput = document.getElementById('counsel-reason-other-input')
-  if(!reasonSelect || !reasonOtherInput) return
-  const shouldShow = String(reasonSelect.value || '') === PORTAL_COUNSEL_OTHER_REASON
-  reasonOtherInput.classList.toggle('hidden', !shouldShow)
-  if(!shouldShow){
-    reasonOtherInput.value = ''
-    return
-  }
-  reasonOtherInput.focus()
-}
-
-function syncCounselDateTimeValue(){
-  const dateInput = document.getElementById('counsel-date-input')
-  const timeSelect = document.getElementById('counsel-time-select')
-  const datetimeInput = document.getElementById('counsel-datetime-input')
-  if(!datetimeInput) return ''
-  const dateValue = String(dateInput && dateInput.value || '').trim()
-  const timeValue = String(timeSelect && timeSelect.value || '').trim()
-  const combined = dateValue && timeValue ? (dateValue + 'T' + timeValue) : ''
-  datetimeInput.value = combined
-  return combined
-}
-
-function getCounselRequestedAtValue(){
-  return syncCounselDateTimeValue()
-}
-
-function getCounselDateTimeValidationMessage(value){
-  const raw = String(value || '').trim()
-  if(!raw) return ''
-  const date = new Date(raw)
-  if(Number.isNaN(date.getTime())) return '상담날짜시간을 다시 선택해 주세요.'
-  const day = date.getDay()
-  if(day === 0 || day === 6) return '상담은 평일(월~금)에만 신청할 수 있습니다.'
-  const totalMinutes = (date.getHours() * 60) + date.getMinutes()
-  const startMinutes = PORTAL_COUNSEL_START_MINUTES
-  const endMinutes = PORTAL_COUNSEL_END_MINUTES
-  if(totalMinutes < startMinutes || totalMinutes > endMinutes){
-    return '상담은 평일 16:00~21:30 시작 시간만 선택할 수 있습니다.'
-  }
-  if(date.getMinutes() % PORTAL_COUNSEL_SLOT_MINUTES !== 0){
-    return '상담은 30분 단위로만 선택할 수 있습니다.'
-  }
-  return ''
-}
-
-function validateCounselDateTimeSelection(showToastMessage){
-  const input = document.getElementById('counsel-datetime-input')
-  const help = document.getElementById('counsel-datetime-help')
-  if(!input) return true
-  const message = getCounselDateTimeValidationMessage(getCounselRequestedAtValue())
-  input.setCustomValidity(message)
-  if(help){
-    help.textContent = message || ''
-    help.classList.toggle('is-error', !!message)
-  }
-  if(message && showToastMessage) showToast(message, 'var(--red)')
-  return !message
-}
-
-function parseCounselRequestedAt(value){
-  const raw = String(value || '').trim()
-  if(!raw) return null
-  const date = new Date(raw)
-  return Number.isNaN(date.getTime()) ? null : date
-}
-
-function getCounselSlotStartMs(value){
-  const date = parseCounselRequestedAt(value)
-  return date ? date.getTime() : NaN
-}
-
-function getCounselSlotEndMs(value){
-  const startMs = getCounselSlotStartMs(value)
-  return Number.isFinite(startMs) ? startMs + (PORTAL_COUNSEL_SLOT_MINUTES * 60 * 1000) : NaN
-}
-
-function isCounselRequestOpen(entry){
-  const raw = String(entry && entry.status || 'open').trim().toLowerCase()
-  return raw !== 'completed' && raw !== 'done' && raw !== 'resolved' && raw !== 'closed' && raw !== 'canceled' && raw !== 'cancelled'
-}
-
-function doCounselSlotsOverlap(leftRequestedAt, rightRequestedAt){
-  const leftStart = getCounselSlotStartMs(leftRequestedAt)
-  const rightStart = getCounselSlotStartMs(rightRequestedAt)
-  if(!Number.isFinite(leftStart) || !Number.isFinite(rightStart)) return false
-  const leftEnd = leftStart + (PORTAL_COUNSEL_SLOT_MINUTES * 60 * 1000)
-  const rightEnd = rightStart + (PORTAL_COUNSEL_SLOT_MINUTES * 60 * 1000)
-  return leftStart < rightEnd && rightStart < leftEnd
-}
-
-function buildCounselSlotId(requestedAt){
-  const date = parseCounselRequestedAt(requestedAt)
-  if(!date) return ''
-  const localValue = String(requestedAt || '').trim().slice(0, 16)
-  return sanitizeId(localValue.replace('T', '-'))
-}
-
-function buildCounselSlotRecord(slotId, requestId, payload, status){
-  const requestedAt = String(payload && payload.requestedAt || '').trim()
-  const startMs = getCounselSlotStartMs(requestedAt)
-  const endMs = getCounselSlotEndMs(requestedAt)
-  const now = new Date().toISOString()
-  return {
-    id: slotId,
-    requestId: String(requestId || '').trim(),
-    userId: String(payload && payload.userId || '').trim(),
-    classId: String(payload && payload.classId || '').trim(),
-    classIds: Array.isArray(payload && payload.classIds) ? payload.classIds.slice() : [],
-    requestedAt: requestedAt,
-    startAt: Number.isFinite(startMs) ? new Date(startMs).toISOString() : '',
-    endAt: Number.isFinite(endMs) ? new Date(endMs).toISOString() : '',
-    status: String(status || 'open').trim() || 'open',
-    updatedAt: now
-  }
-}
-
-function buildCounselSlotReleaseRecord(slotId, requestId, updates, status){
-  return Object.assign({}, updates || {}, {
-    id: String(slotId || '').trim(),
-    requestId: String(requestId || (updates && updates.requestId) || '').trim(),
-    status: String(status || 'canceled').trim() || 'canceled',
-    updatedAt: new Date().toISOString()
-  })
-}
-
-function readLocalCounselSlots(){
-  try{
-    const raw = localStorage.getItem(PORTAL_ENHANCEMENT_KEYS.counselSlots)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
-  }catch(error){
-    console.error(error)
-    return []
-  }
-}
-
-function writeLocalCounselSlots(rows){
-  localStorage.setItem(PORTAL_ENHANCEMENT_KEYS.counselSlots, JSON.stringify(Array.isArray(rows) ? rows : []))
-}
-
-function findLocalCounselSlotConflict(requestedAt){
-  const slotRows = readLocalCounselSlots()
-  const slotConflict = slotRows.find(function(entry){
-    return isCounselRequestOpen(entry) && doCounselSlotsOverlap(requestedAt, entry && entry.requestedAt)
-  })
-  if(slotConflict) return slotConflict
-
-  return readLocalCounselRequests().find(function(entry){
-    return isCounselRequestOpen(entry) && doCounselSlotsOverlap(requestedAt, entry && entry.requestedAt)
-  }) || null
-}
-
-function reserveLocalCounselSlot(slotId, requestId, payload){
-  const conflict = findLocalCounselSlotConflict(payload && payload.requestedAt)
-  if(conflict) return { ok: false, conflict: conflict }
-  const rows = readLocalCounselSlots().filter(function(entry){
-    return String(entry && entry.id || '').trim() !== slotId
-  })
-  rows.push(buildCounselSlotRecord(slotId, requestId, payload, 'open'))
-  writeLocalCounselSlots(rows)
-  return { ok: true }
-}
-
-function updateLocalCounselSlot(slotId, updates){
-  const targetId = String(slotId || '').trim()
-  if(!targetId) return false
-  const rows = readLocalCounselSlots()
-  let changed = false
-  const nextRows = rows.map(function(entry){
-    if(String(entry && entry.id || '').trim() !== targetId) return entry
-    changed = true
-    return Object.assign({}, entry, updates, { id: targetId })
-  })
-  if(changed) writeLocalCounselSlots(nextRows)
-  return changed
-}
-
-async function saveCloudCounselRequest(requestId, payload){
-  const session = portalState.userSession
-  const db = portalState.db
-  const requestRef = db.collection(PORTAL_COUNSEL_REQUEST_COLLECTION).doc(requestId)
-  const slotId = payload.slotId
-  const slotRef = db.collection(PORTAL_COUNSEL_SLOT_COLLECTION).doc(slotId)
-  return db.runTransaction(async function(transaction){
-    const request = await transaction.get(requestRef)
-    const latest = request.exists ? request.data() : null
-    if(latest && (latest.userId !== payload.userId || !isCounselRequestOpen(latest))) throw new Error('counsel-request-changed')
-    const slot = await transaction.get(slotRef)
-    const oldSlotId = latest && latest.slotId && latest.slotId !== slotId ? latest.slotId : ''
-    const oldRef = oldSlotId ? db.collection(PORTAL_COUNSEL_SLOT_COLLECTION).doc(oldSlotId) : null
-    const oldSlot = oldRef ? await transaction.get(oldRef) : null
-    const occupied = slot.exists ? slot.data() : null
-    if(occupied && isCounselRequestOpen(occupied) && (occupied.requestId !== requestId || occupied.userId !== payload.userId)) throw new Error('counsel-slot-conflict')
-    if(oldSlot && oldSlot.exists && (oldSlot.data().requestId !== requestId || oldSlot.data().userId !== payload.userId)) throw new Error('counsel-request-changed')
-    if(portalState.userSession !== session || !portalState.currentUser || portalState.currentUser.uid !== payload.userId) throw new Error('Portal user changed')
-    transaction.set(requestRef, Object.assign({}, payload, { createdAt: latest && latest.createdAt || payload.createdAt }), { merge: true })
-    transaction.set(slotRef, buildCounselSlotRecord(slotId, requestId, payload, 'open'))
-    if(oldSlot && oldSlot.exists) transaction.set(oldRef, { status: 'canceled', updatedAt: payload.updatedAt }, { merge: true })
-    return true
-  })
-}
-
-async function reserveCloudCounselSlot(slotId, requestId, payload){
-  if(!portalState.firebaseEnabled || !portalState.db || typeof portalState.db.runTransaction !== 'function') throw new Error('Counsel transaction unavailable')
-  const slotRef = portalState.db.collection(PORTAL_COUNSEL_SLOT_COLLECTION).doc(slotId)
-  const slotRecord = buildCounselSlotRecord(slotId, requestId, payload, 'open')
-  await portalState.db.runTransaction(function(transaction){
-    return transaction.get(slotRef).then(function(snapshot){
-      if(snapshot.exists){
-        const existing = snapshot.data() || {}
-        if(isCounselRequestOpen(existing) && doCounselSlotsOverlap(payload && payload.requestedAt, existing.requestedAt)){
-          throw new Error('counsel-slot-conflict')
-        }
-      }
-      transaction.set(slotRef, slotRecord, { merge: true })
-    })
-  })
-  return true
-}
-
-async function reserveCounselSlot(slotId, requestId, payload){
-  if(portalState.firebaseEnabled && portalState.db){
-    try{
-      await reserveCloudCounselSlot(slotId, requestId, payload)
-      return { ok: true, cloud: true }
-    }catch(error){
-      if(String(error && error.message || '').indexOf('counsel-slot-conflict') >= 0){
-        return { ok: false, conflict: true }
-      }
-      throw error
-    }
-  }
-  return reserveLocalCounselSlot(slotId, requestId, payload)
-}
-
-async function markCounselSlotCompleted(slotId, updates){
-  const targetId = String(slotId || '').trim()
-  if(!targetId) return false
-  const payload = Object.assign({}, updates || {}, {
-    status: 'completed',
-    updatedAt: new Date().toISOString()
-  })
-  if(portalState.firebaseEnabled && portalState.db){
-    try{
-      await portalState.db.collection(PORTAL_COUNSEL_SLOT_COLLECTION).doc(targetId).set(payload, { merge: true })
-      return true
-    }catch(error){
-      throw error
-    }
-  }
-  return updateLocalCounselSlot(targetId, payload)
-}
-
-async function releaseCounselSlot(slotId, requestId, updates, status){
-  const targetId = String(slotId || '').trim()
-  if(!targetId) return false
-  const payload = buildCounselSlotReleaseRecord(targetId, requestId, updates, status || 'canceled')
-  if(portalState.firebaseEnabled && portalState.db){
-    try{
-      await portalState.db.collection(PORTAL_COUNSEL_SLOT_COLLECTION).doc(targetId).set(payload, { merge: true })
-      return true
-    }catch(error){
-      throw error
-    }
-  }
-  return updateLocalCounselSlot(targetId, payload)
-}
-
-function readLocalCounselRequests(){
-  try{
-    const raw = localStorage.getItem(PORTAL_ENHANCEMENT_KEYS.counselRequests)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed.map(normalizeCounselRequestRecord).filter(Boolean) : []
-  }catch(error){
-    console.error(error)
-    return []
-  }
-}
-
-function writeLocalCounselRequests(rows){
-  localStorage.setItem(PORTAL_ENHANCEMENT_KEYS.counselRequests, JSON.stringify(Array.isArray(rows) ? rows : []))
-}
-
-function normalizeCounselRequestRecord(source){
-  if(!source || typeof source !== 'object') return null
-  const id = String(source.id || source.docId || '').trim()
-  const userId = String(source.userId || '').trim()
-  const type = normalizeCounselType(source.type)
-  const typeInfo = getCounselTypeInfo(type)
-  if(!id || !userId) return null
-  return {
-    id: id,
-    userId: userId,
-    loginId: String(source.loginId || '').trim(),
-    email: String(source.email || '').trim().toLowerCase(),
-    name: String(source.name || '').trim(),
-    studentId: String(source.studentId || '').trim(),
-    role: String(source.role || 'student').trim() || 'student',
-    classId: String(source.classId || '').trim(),
-    classIds: Array.isArray(source.classIds) ? source.classIds.map(function(classId){ return String(classId || '').trim() }).filter(Boolean) : [],
-    type: type,
-    typeTitle: String(source.typeTitle || typeInfo.title || '').trim(),
-    typeLabel: String(source.typeLabel || typeInfo.label || '').trim(),
-    reasonChoice: String(source.reasonChoice || source.reason || '').trim(),
-    reason: String(source.reason || '').trim(),
-    currentSubjects: normalizeCounselSubjectList(source.currentSubjects),
-    withdrawalSubjects: normalizeCounselSubjectList(source.withdrawalSubjects),
-    requestedAt: String(source.requestedAt || '').trim(),
-    slotId: String(source.slotId || buildCounselSlotId(source.requestedAt) || '').trim(),
-    slotMinutes: Number(source.slotMinutes || PORTAL_COUNSEL_SLOT_MINUTES),
-    slotStartAt: String(source.slotStartAt || '').trim(),
-    slotEndAt: String(source.slotEndAt || '').trim(),
-    content: String(source.content || '').trim(),
-    status: String(source.status || 'open').trim() || 'open',
-    completedAt: String(source.completedAt || '').trim(),
-    completedBy: String(source.completedBy || '').trim(),
-    canceledAt: String(source.canceledAt || '').trim(),
-    canceledBy: String(source.canceledBy || '').trim(),
-    createdAt: String(source.createdAt || '').trim(),
-    updatedAt: String(source.updatedAt || '').trim()
-  }
-}
-
-async function submitCounselRequest(){
-  if(portalState.isSubmittingCounsel) return
-  if(!portalState.currentUser){
-    showAuthScreen('')
-    return
-  }
-
-  const submitButton = document.getElementById('counsel-submit-btn')
-  const reasonSelect = document.getElementById('counsel-reason-select')
-  const reasonOtherInput = document.getElementById('counsel-reason-other-input')
-  const dateInput = document.getElementById('counsel-date-input')
-  const timeSelect = document.getElementById('counsel-time-select')
-  const contentInput = document.getElementById('counsel-content-input')
-  const reasonChoice = String(reasonSelect && reasonSelect.value || '').trim()
-  const reason = reasonChoice === PORTAL_COUNSEL_OTHER_REASON
-    ? String(reasonOtherInput && reasonOtherInput.value || '').trim()
-    : reasonChoice
-  const requestedAt = getCounselRequestedAtValue()
-  const content = String(contentInput && contentInput.value || '').trim()
-  const typeInfo = getCounselTypeInfo(portalState.currentCounselType)
-  const currentSubjects = typeInfo.key === 'withdrawal'
-    ? getCheckedCounselSubjects('counsel-current-subjects')
-    : []
-  const withdrawalSubjects = typeInfo.key === 'withdrawal'
-    ? getCheckedCounselSubjects('counsel-withdrawal-subjects')
-    : []
-
-  if(!reasonChoice || !reason || !requestedAt || !content){
-    setCounselFormStatus('상담사유, 상담날짜시간, 상담내용을 모두 입력해 주세요.', true)
-    showToast('상담 신청 내용을 모두 입력해 주세요.', 'var(--red)')
-    return
-  }
-  if(typeInfo.key === 'withdrawal' && (!currentSubjects.length || !withdrawalSubjects.length)){
-    setCounselFormStatus('현재 듣고 있는 강의와 퇴원희망과목을 각각 1개 이상 선택해 주세요.', true)
-    showToast('현재 수강 과목과 퇴원희망과목을 선택해 주세요.', 'var(--red)')
-    return
-  }
-  if(!validateCounselDateTimeSelection(false)){
-    const message = getCounselDateTimeValidationMessage(requestedAt)
-    setCounselFormStatus(message, true)
-    showToast(message, 'var(--red)')
-    if(dateInput && !dateInput.value) dateInput.focus()
-    else if(timeSelect) timeSelect.focus()
-    return
-  }
-
-  const profile = portalState.currentProfile || {}
-  const authUser = portalState.currentUser || {}
-  const userId = getCurrentCounselUserId()
-  if(!userId){
-    setCounselFormStatus('로그인 정보를 확인할 수 없습니다. 다시 로그인해 주세요.', true)
-    return
-  }
-
-  const classIds = typeof getProfileClassIds === 'function'
-    ? getProfileClassIds()
-    : (Array.isArray(profile.classIds) ? profile.classIds : [])
-  const now = new Date().toISOString()
-  const editRecord = portalState.currentCounselEditRecord || null
-  const editId = String(portalState.currentCounselEditId || '').trim()
-  const isEditMode = !!(editId && editRecord)
-  if(isEditMode && (!isCounselRequestOwnedByCurrentUser(editRecord) || !isCounselRequestOpen(editRecord))){
-    setCounselFormStatus('수정할 수 없는 상담 신청입니다.', true)
-    showToast('수정할 수 없는 상담 신청입니다.', 'var(--red)')
-    return
-  }
-  const docId = isEditMode ? editId : (portalState.pendingCounselRequestId || buildCounselRequestDocId(userId))
-  portalState.pendingCounselRequestId = docId
-  const slotId = buildCounselSlotId(requestedAt)
-  const slotStartMs = getCounselSlotStartMs(requestedAt)
-  const slotEndMs = getCounselSlotEndMs(requestedAt)
-  const payload = normalizeCounselRequestRecord(Object.assign({}, isEditMode ? editRecord : {}, {
-    id: docId,
-    userId: userId,
-    loginId: profile.loginId || authUser.loginId || profile.studentId || '',
-    email: profile.email || authUser.email || '',
-    name: profile.name || '',
-    studentId: profile.studentId || profile.loginId || '',
-    role: profile.role || 'student',
-    classId: classIds[0] || '',
-    classIds: classIds,
-    type: typeInfo.key,
-    typeTitle: typeInfo.title,
-    typeLabel: typeInfo.label,
-    reasonChoice: reasonChoice === PORTAL_COUNSEL_OTHER_REASON ? '기타(직접입력)' : reasonChoice,
-    reason: reason,
-    currentSubjects: currentSubjects,
-    withdrawalSubjects: withdrawalSubjects,
-    requestedAt: requestedAt,
-    slotId: slotId,
-    slotMinutes: PORTAL_COUNSEL_SLOT_MINUTES,
-    slotStartAt: Number.isFinite(slotStartMs) ? new Date(slotStartMs).toISOString() : '',
-    slotEndAt: Number.isFinite(slotEndMs) ? new Date(slotEndMs).toISOString() : '',
-    content: content,
-    status: 'open',
-    createdAt: isEditMode ? (editRecord.createdAt || now) : now,
-    updatedAt: now
-  }))
-
-  if(!payload || !slotId){
-    setCounselFormStatus('상담 신청 정보를 만들지 못했습니다.', true)
-    return
-  }
-
-  const session = portalState.userSession
-  portalState.isSubmittingCounsel = true
-  try{
-    if(submitButton) submitButton.disabled = true
-    setCounselFormStatus('상담 시간을 확인하는 중입니다...', false)
-    const previousSlotId = isEditMode ? String(editRecord.slotId || buildCounselSlotId(editRecord.requestedAt) || '').trim() : ''
-    const shouldReserveSlot = !isEditMode || previousSlotId !== slotId
-    let reservation = null
-    if(shouldReserveSlot && !portalState.firebaseEnabled){
-      reservation = await reserveCounselSlot(slotId, docId, payload)
-      if(!reservation || !reservation.ok){
-        const message = '이미 신청된 상담 시간입니다. 다른 시간을 선택해 주세요.'
-        setCounselFormStatus(message, true)
-        showToast(message, 'var(--red)')
-        return
-      }
-    }
-
-    setCounselFormStatus(isEditMode ? '상담 신청을 수정하는 중입니다...' : '상담 신청을 저장하는 중입니다...', false)
-    let savedToCloud = false
-    if(portalState.firebaseEnabled && portalState.db){
-      await saveCloudCounselRequest(docId, payload)
-      savedToCloud = true
-    }
-    if(portalState.userSession !== session) return
-    if(!savedToCloud){
-      const rows = readLocalCounselRequests()
-      let replacedLocalRow = false
-      const nextRows = isEditMode
-        ? rows.map(function(entry){
-            if(String(entry && entry.id || '').trim() !== docId) return entry
-            replacedLocalRow = true
-            return payload
-          })
-        : rows.concat([payload])
-      if(isEditMode && !replacedLocalRow) nextRows.push(payload)
-      writeLocalCounselRequests(nextRows)
-    }
-    if(!portalState.firebaseEnabled && isEditMode && previousSlotId && previousSlotId !== slotId){
-      await releaseCounselSlot(previousSlotId, docId, {
-        userId: userId,
-        releasedAt: new Date().toISOString(),
-        releaseReason: 'request-edited'
-      }, 'canceled')
-    }
-    portalState.pendingCounselRequestId = ''
-    portalState.currentCounselEditId = ''
-    portalState.currentCounselEditRecord = null
-    showToast(isEditMode ? '상담 신청을 수정했습니다.' : (savedToCloud ? '상담 신청이 관리자에게 전달되었습니다.' : '상담 신청이 이 브라우저에 임시 저장되었습니다.'), 'var(--green)')
-    if(isEditMode) openCounselHistoryTab()
-    else openCounselPortal()
-  }catch(error){
-    console.error(error)
-    if(portalState.userSession !== session) return
-    if(String(error && error.message || '').includes('counsel-slot-conflict')){
-      setCounselFormStatus('이미 예약된 상담 시간입니다. 다른 시간을 선택해 주세요.', true)
-      return
-    }
-    setCounselFormStatus('상담 신청 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.', true)
-    showToast('상담 신청 저장에 실패했습니다.', 'var(--red)')
-  }finally{
-    if(portalState.userSession === session) portalState.isSubmittingCounsel = false
-    if(submitButton) submitButton.disabled = false
-  }
-}
-
-function isCounselRequestOwnedByCurrentUser(entry){
-  const userId = getCurrentCounselUserId()
-  return !!userId && String(entry && entry.userId || '').trim() === userId
-}
-
-async function fetchMyCounselRequests(){
-  const userId = getCurrentCounselUserId()
-  if(!userId) return []
-  let rows = []
-  let usedCloud = false
-  if(portalState.firebaseEnabled && portalState.db){
-    const session = portalState.userSession
-    try{
-      const snapshot = await portalState.db.collection(PORTAL_COUNSEL_REQUEST_COLLECTION)
-        .where('userId', '==', userId)
-        .get()
-      if(portalState.userSession !== session) throw new Error('Portal user changed')
-      usedCloud = true
-      rows = snapshot.docs.map(function(doc){
-        return normalizeCounselRequestRecord(Object.assign({}, doc.data() || {}, { id: doc.id }))
-      }).filter(Boolean)
-    }catch(error){
-      throw error
-    }
-  }
-  if(!usedCloud){
-    rows = readLocalCounselRequests().filter(isCounselRequestOwnedByCurrentUser)
-  }
-  return rows.sort(function(a, b){
-    return String(b.createdAt || b.requestedAt || '').localeCompare(String(a.createdAt || a.requestedAt || ''))
-  })
-}
-
-function getCounselRequestStatusLabel(entry){
-  const status = String(entry && entry.status || 'open').trim().toLowerCase()
-  if(status === 'completed' || status === 'done' || status === 'resolved' || status === 'closed') return '상담완료'
-  if(status === 'canceled' || status === 'cancelled') return '취소됨'
-  return '신청중'
-}
-
-function buildMyCounselRequestItem(entry){
-  const isOpen = isCounselRequestOpen(entry)
-  const slotId = entry.slotId || buildCounselSlotId(entry.requestedAt)
-  return '' +
-    '<div class="admin-item counsel-history-item">' +
-      '<span class="admin-counsel-type">' + escapeHtml(entry.typeLabel || entry.typeTitle || '상담') + '</span>' +
-      '<strong class="admin-item-title">' + escapeHtml(formatCounselRequestedAt(entry.requestedAt) || '상담 시간 미지정') + '</strong>' +
-      '<span class="admin-item-meta">상태: ' + escapeHtml(getCounselRequestStatusLabel(entry)) + '</span>' +
-      '<span class="admin-item-meta">사유: ' + escapeHtml(entry.reason || '') + '</span>' +
-      buildCounselWithdrawalMeta(entry) +
-      '<span class="admin-item-meta admin-counsel-content">' + escapeHtml(entry.content || '') + '</span>' +
-      '<span class="admin-item-muted">' + escapeHtml(formatAdminTime(entry.updatedAt || entry.createdAt)) + '</span>' +
-      (isOpen ? (
-        '<div class="admin-item-actions counsel-history-actions">' +
-          '<button class="btn btn-ghost btn-sm" type="button" onclick="editMyCounselRequest(\'' + escapeJs(entry.id) + '\')">상담 수정</button>' +
-          '<button class="btn btn-ghost btn-sm" type="button" onclick="cancelMyCounselRequest(\'' + escapeJs(entry.id) + '\', \'' + escapeJs(slotId) + '\')">상담 취소</button>' +
-        '</div>'
-      ) : '') +
-    '</div>'
-}
-
-async function renderMyCounselRequests(){
-  const panel = document.getElementById('counsel-history-panel')
-  const countNode = document.getElementById('counsel-history-count')
-  const listNode = document.getElementById('counsel-history-list')
-  if(!panel || !countNode || !listNode) return
-  const shouldShow = !!portalState.currentUser && !isPortalAdmin()
-  if(!shouldShow){
-    countNode.textContent = '0'
-    listNode.innerHTML = ''
-    return
-  }
-  listNode.innerHTML = '<div class="empty-box">상담 신청 내역을 불러오는 중입니다...</div>'
-  const rows = await fetchMyCounselRequests()
-  portalState.myCounselRequests = rows
-  countNode.textContent = String(rows.length)
-  listNode.innerHTML = rows.length
-    ? rows.map(buildMyCounselRequestItem).join('')
-    : '<div class="empty-box">아직 신청한 상담이 없습니다.</div>'
-}
-
-function syncCounselHistoryTabVisibility(){
-  const button = document.getElementById('counsel-history-tab-btn')
-  if(!button) return
-  button.classList.toggle('hidden', !portalState.currentUser || isPortalAdmin())
-}
-
-function renderCounselPortal(){
-  portalState.currentCounselEditId = ''
-  portalState.currentCounselEditRecord = null
-  syncCounselHistoryTabVisibility()
-}
-
-function openCounselHistoryTab(){
-  if(!ensurePortalScreenAccess('counsel-history-screen')) return
-  if(!portalState.currentUser){
-    showAuthScreen('')
-    return
-  }
-  if(isPortalAdmin()){
-    showToast('학생 계정에서만 상담 신청 내역을 볼 수 있습니다.', 'var(--red)')
-    return
-  }
-  syncCounselHistoryTabVisibility()
-  updatePortalUserCard()
-  activatePortalScreen('counsel-history-screen')
-  renderMyCounselRequests()
-}
-
-async function getMyCounselRequestById(requestId){
-  const targetId = String(requestId || '').trim()
-  if(!targetId) return null
-  const cachedRows = Array.isArray(portalState.myCounselRequests) ? portalState.myCounselRequests : []
-  let found = cachedRows.find(function(entry){
-    return String(entry && entry.id || '').trim() === targetId
-  }) || null
-  if(found) return found
-  const rows = await fetchMyCounselRequests()
-  portalState.myCounselRequests = rows
-  return rows.find(function(entry){
-    return String(entry && entry.id || '').trim() === targetId
-  }) || null
-}
-
-window.editMyCounselRequest = function(requestId){
-  editMyCounselRequestImpl(requestId)
-}
-
-async function editMyCounselRequestImpl(requestId){
-  const entry = await getMyCounselRequestById(requestId)
-  if(!entry || !isCounselRequestOwnedByCurrentUser(entry)){
-    showToast('수정할 상담 신청을 찾지 못했습니다.', 'var(--red)')
-    return
-  }
-  if(!isCounselRequestOpen(entry)){
-    showToast('이미 완료되었거나 취소된 상담은 수정할 수 없습니다.', 'var(--red)')
-    return
-  }
-  const typeInfo = getCounselTypeInfo(entry.type)
-  portalState.currentCounselType = typeInfo.key
-  portalState.currentCounselEditId = entry.id
-  portalState.currentCounselEditRecord = entry
-  updatePortalUserCard()
-  renderCounselForm(typeInfo, entry)
-  activatePortalScreen('counsel-form-screen')
-}
-
-window.cancelMyCounselRequest = function(requestId, slotId){
-  return cancelMyCounselRequestImpl(requestId, slotId).catch(function(){ showToast('상담 취소에 실패했습니다. 다시 시도해 주세요.', 'var(--red)') })
-}
-
-async function cancelMyCounselRequestImpl(requestId, slotId){
-  const entry = await getMyCounselRequestById(requestId)
-  if(!entry || !isCounselRequestOwnedByCurrentUser(entry)){
-    showToast('취소할 상담 신청을 찾지 못했습니다.', 'var(--red)')
-    return
-  }
-  if(!isCounselRequestOpen(entry)){
-    showToast('이미 완료되었거나 취소된 상담입니다.', 'var(--red)')
-    return
-  }
-  if(typeof window.confirm === 'function' && !window.confirm('이 상담 신청을 취소할까요?')){
-    return
-  }
-  const canceledAt = new Date().toISOString()
-  const userId = getCurrentCounselUserId()
-  const updates = {
-    userId: userId,
-    status: 'canceled',
-    canceledAt: canceledAt,
-    canceledBy: userId,
-    updatedAt: canceledAt
-  }
-  const didSave = await updateCounselRequestRecord(entry.id, updates)
-  if(!didSave){
-    showToast('상담 취소에 실패했습니다.', 'var(--red)')
-    return
-  }
-  if(!portalState.firebaseEnabled) await releaseCounselSlot(slotId || entry.slotId || buildCounselSlotId(entry.requestedAt), entry.id, {
-    userId: userId,
-    canceledAt: canceledAt,
-    releaseReason: 'request-canceled'
-  }, 'canceled')
-  await renderMyCounselRequests()
-  showToast('상담 신청을 취소했습니다.', 'var(--green)')
-}
-
-async function fetchAllCounselRequests(){
-  let rows = []
-  let usedCloud = false
-  if(portalState.firebaseEnabled && portalState.db){
-    rows = (await fetchScopedPortalRecordDocs(PORTAL_COUNSEL_REQUEST_COLLECTION)).map(function(doc){ return normalizeCounselRequestRecord(Object.assign({}, doc.data() || {}, { id: doc.id })) }).filter(Boolean)
-    usedCloud = true
-  }
-  if(!usedCloud){
-    rows = readLocalCounselRequests()
-  }
-  return rows
-}
-
-function filterAdminCounselRequests(rows){
-  return (Array.isArray(rows) ? rows : []).filter(function(entry){
-    if(!isCounselRequestOpen(entry)) return false
-    if(isPortalAdmin() && !isPortalSuperAdmin()){
-      const allowedClassIds = getProfileClassIds()
-      const classIds = Array.isArray(entry && entry.classIds) ? entry.classIds : []
-      if(!classIds.some(function(classId){
-        return allowedClassIds.indexOf(classId) >= 0
-      })){
-        return false
-      }
-    }
-    if(portalState.adminClassFilter !== 'all'){
-      const classIds = Array.isArray(entry && entry.classIds) ? entry.classIds : []
-      if(classIds.indexOf(portalState.adminClassFilter) < 0) return false
-    }
-    return true
-  }).sort(function(a, b){
-    return String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
-  })
-}
-
-function formatCounselRequestedAt(value){
-  const raw = String(value || '').trim()
-  if(!raw) return ''
-  if(raw.indexOf('T') >= 0 && raw.length <= 16) return raw.replace('T', ' ')
-  return formatPortalDateTime(raw) || raw
-}
-
-function getCounselRequestClassName(entry){
-  const classId = String(entry && (entry.classId || (Array.isArray(entry.classIds) ? entry.classIds[0] : '')) || '').trim()
-  const classInfo = getPortalClassInfoById(classId)
-  return classInfo && classInfo.name ? classInfo.name : classId
-}
-
-function buildCounselWithdrawalMeta(entry){
-  if(String(entry && entry.type || '').trim() !== 'withdrawal') return ''
-  const currentSubjects = normalizeCounselSubjectList(entry && entry.currentSubjects).join(', ')
-  const withdrawalSubjects = normalizeCounselSubjectList(entry && entry.withdrawalSubjects).join(', ')
-  return '' +
-    '<span class="admin-item-meta">현재 수강: ' + escapeHtml(currentSubjects || '미선택') + '</span>' +
-    '<span class="admin-item-meta">퇴원희망: ' + escapeHtml(withdrawalSubjects || '미선택') + '</span>'
-}
-
-function buildAdminCounselItem(entry){
-  const slotId = entry.slotId || buildCounselSlotId(entry.requestedAt)
-  return '' +
-    '<div class="admin-item">' +
-      '<span class="admin-counsel-type">' + escapeHtml(entry.typeLabel || entry.typeTitle || '상담') + '</span>' +
-      '<strong class="admin-item-title">' + escapeHtml(entry.name || '학생') + '</strong>' +
-      '<span class="admin-item-meta">' + escapeHtml(getCounselRequestClassName(entry) || '반 정보 없음') + ' · ' + escapeHtml(entry.studentId || entry.loginId || '') + '</span>' +
-      '<span class="admin-item-numbers">희망: ' + escapeHtml(formatCounselRequestedAt(entry.requestedAt) || '미지정') + '</span>' +
-      '<span class="admin-item-meta">사유: ' + escapeHtml(entry.reason || '') + '</span>' +
-      buildCounselWithdrawalMeta(entry) +
-      '<span class="admin-item-meta admin-counsel-content">' + escapeHtml(entry.content || '') + '</span>' +
-      '<span class="admin-item-muted">' + escapeHtml(formatAdminTime(entry.createdAt)) + '</span>' +
-      '<div class="admin-item-actions">' +
-        '<button class="btn btn-ghost btn-sm" type="button" onclick="completeAdminCounselRequest(\'' + escapeJs(entry.id) + '\', \'' + escapeJs(slotId) + '\')">상담완료</button>' +
-      '</div>' +
-    '</div>'
-}
-
-async function updateCounselRequestRecord(requestId, updates){
-  const targetId = String(requestId || '').trim()
-  if(!targetId || !updates || typeof updates !== 'object') return false
-
-  if(portalState.firebaseEnabled && portalState.db){
-    try{
-      const session = portalState.userSession
-      const db = portalState.db
-      const requestRef = db.collection(PORTAL_COUNSEL_REQUEST_COLLECTION).doc(targetId)
-      await db.runTransaction(async function(transaction){
-        const snapshot = await transaction.get(requestRef)
-        if(!snapshot.exists || !isCounselRequestOpen(snapshot.data())) throw new Error('counsel-request-changed')
-        const current = snapshot.data()
-        const slotRef = db.collection(PORTAL_COUNSEL_SLOT_COLLECTION).doc(current.slotId || buildCounselSlotId(current.requestedAt))
-        const slot = await transaction.get(slotRef)
-        if(slot.exists && slot.data().requestId !== targetId) throw new Error('counsel-slot-changed')
-        if(portalState.userSession !== session) throw new Error('Portal user changed')
-        transaction.set(requestRef, updates, { merge: true })
-        if(slot.exists) transaction.set(slotRef, { status: updates.status, updatedAt: updates.updatedAt }, { merge: true })
-      })
-      return true
-    }catch(error){
-      return false
-    }
-  }
-
-  const rows = readLocalCounselRequests()
-  let changed = false
-  const nextRows = rows.map(function(entry){
-    if(String(entry && entry.id || '').trim() !== targetId) return entry
-    changed = true
-    return normalizeCounselRequestRecord(Object.assign({}, entry, updates, { id: targetId }))
-  }).filter(Boolean)
-  if(changed) writeLocalCounselRequests(nextRows)
-  return changed
-}
-
-window.completeAdminCounselRequest = function(requestId, slotId){
-  return completeAdminCounselRequestImpl(requestId, slotId).catch(function(){ showToast('상담 완료 처리에 실패했습니다. 다시 시도해 주세요.', 'var(--red)') })
-}
-
-async function completeAdminCounselRequestImpl(requestId, slotId){
-  if(!isPortalAdmin()){
-    showToast('관리자만 상담완료 처리할 수 있습니다.', 'var(--red)')
-    return
-  }
-
-  const targetId = String(requestId || '').trim()
-  if(!targetId) return
-  const completedAt = new Date().toISOString()
-  const completedBy = portalState.currentProfile && (portalState.currentProfile.name || portalState.currentProfile.loginId)
-    ? (portalState.currentProfile.name || portalState.currentProfile.loginId)
-    : (portalState.currentUser && portalState.currentUser.email || '')
-  const updates = {
-    status: 'completed',
-    completedAt: completedAt,
-    completedBy: completedBy,
-    updatedAt: completedAt
-  }
-
-  const didSave = await updateCounselRequestRecord(targetId, updates)
-  if(!didSave){
-    showToast('상담완료 처리에 실패했습니다.', 'var(--red)')
-    return
-  }
-
-  if(!portalState.firebaseEnabled) await markCounselSlotCompleted(slotId, Object.assign({
-    requestId: targetId
-  }, updates))
-  await renderAdminScreen()
-  showToast('상담완료 처리했습니다.', 'var(--green)')
-}
-
-async function renderAdminCounselRequests(){
-  const countNode = document.getElementById('admin-counsel-count')
-  const listNode = document.getElementById('admin-counsel-list')
-  if(!countNode || !listNode) return
-  if(!isPortalAdmin()){
-    countNode.textContent = '0'
-    listNode.innerHTML = '<div class="empty-box">관리자만 상담 요청을 확인할 수 있습니다.</div>'
-    return
-  }
-  const rows = filterAdminCounselRequests(await fetchAllCounselRequests())
-  countNode.textContent = String(rows.length)
-  listNode.innerHTML = rows.length
-    ? rows.map(buildAdminCounselItem).join('')
-    : '<div class="empty-box">아직 접수된 상담 요청이 없습니다.</div>'
-}
-
 function getAdminQuestionIssueHiddenStorageKey(){
   const identity = String(
     portalState.currentUser && portalState.currentUser.uid
@@ -5929,7 +4762,6 @@ function ensureAdminCollapsibleSections(){
     { groupId: 'admin-response-group', listId: 'admin-response-list', bodyId: 'admin-response-body' },
     { groupId: 'admin-issue-group', listId: 'admin-issue-list', bodyId: 'admin-issue-body' },
     { groupId: 'admin-grammar-access-section', listId: 'admin-grammar-access-student-select', bodyId: 'admin-grammar-access-body' },
-    { groupId: 'admin-counsel-group', listId: 'admin-counsel-list', bodyId: 'admin-counsel-body' }
   ].forEach(function(config){
     const listNode = document.getElementById(config.listId)
     if(!listNode) return
@@ -12249,12 +11081,11 @@ function getPortalCurrentExamName(){
 }
 
 async function buildPortalExamArchiveSnapshot(examName){
-  const [examState, users, responses, issues, counselRequests, prepProgress, prepSets, checkSets, prepSessionDoc, checkDataDoc, classCatalogDoc] = await Promise.all([
+  const [examState, users, responses, issues, prepProgress, prepSets, checkSets, prepSessionDoc, checkDataDoc, classCatalogDoc] = await Promise.all([
     loadPortalExamState(false),
     fetchAllPortalUsersForSuperAdmin(),
     fetchAllCheckResponses(),
     fetchAllQuestionIssues(),
-    fetchAllCounselRequests(),
     fetchAllPortalPrepVideoProgress(),
     loadCloudSetDocs('prep'),
     loadCloudSetDocs('check'),
@@ -12282,7 +11113,6 @@ async function buildPortalExamArchiveSnapshot(examName){
     users: clonePlainData(users) || [],
     checkResponses: clonePlainData(responses) || [],
     questionIssues: clonePlainData(issues) || [],
-    counselRequests: clonePlainData(counselRequests) || [],
     prepVideoProgress: clonePlainData(prepProgress) || [],
     prepVideoProgressReport: clonePlainData(prepProgressReport) || [],
     portalPrepSets: clonePlainData(prepSets) || [],
@@ -12301,7 +11131,6 @@ function buildPortalExamArchiveExcelHtml(snapshot){
   const checkSets = Array.isArray(snapshot && snapshot.portalCheckSets) ? snapshot.portalCheckSets : []
   const responses = Array.isArray(snapshot && snapshot.checkResponses) ? snapshot.checkResponses : []
   const issues = Array.isArray(snapshot && snapshot.questionIssues) ? snapshot.questionIssues : []
-  const counselRequests = Array.isArray(snapshot && snapshot.counselRequests) ? snapshot.counselRequests : []
   const prepProgress = Array.isArray(snapshot && snapshot.prepVideoProgress) ? snapshot.prepVideoProgress : []
   const prepProgressReport = Array.isArray(snapshot && snapshot.prepVideoProgressReport) ? snapshot.prepVideoProgressReport : []
   const classes = Array.isArray(snapshot && snapshot.prepClasses) ? snapshot.prepClasses : []
@@ -12316,7 +11145,6 @@ function buildPortalExamArchiveExcelHtml(snapshot){
     ['관리자 수', String(summarizePortalCounts(users, function(user){ return String(user && user.role || '').trim() === 'admin' }))],
     ['CHECK 제출 수', String(responses.length)],
     ['질문 수', String(issues.length)],
-    ['상담 요청 수', String(counselRequests.length)],
     ['PREP 영상 시청 기록 수', String(prepProgress.length)],
     ['PREP 영상 관리 행 수', String(prepProgressReport.length)],
     ['PREP 세트 수', String(prepSets.length)],
@@ -12368,24 +11196,6 @@ function buildPortalExamArchiveExcelHtml(snapshot){
       String(entry && entry.createdAt || '').trim(),
       String(entry && entry.prompt || '').trim(),
       String(entry && entry.userAnswer || '').trim()
-    ]
-  })
-
-  const counselRows = counselRequests.map(function(entry){
-    return [
-      String(entry && entry.typeLabel || entry && entry.typeTitle || '').trim(),
-      String(entry && entry.name || '').trim(),
-      String(entry && entry.studentId || '').trim(),
-      Array.isArray(entry && entry.classIds) ? entry.classIds.join(', ') : '',
-      String(entry && entry.reasonChoice || '').trim(),
-      String(entry && entry.reason || '').trim(),
-      Array.isArray(entry && entry.currentSubjects) ? entry.currentSubjects.join(', ') : '',
-      Array.isArray(entry && entry.withdrawalSubjects) ? entry.withdrawalSubjects.join(', ') : '',
-      String(entry && entry.requestedAt || '').trim(),
-      String(entry && entry.content || '').trim(),
-      String(entry && entry.status || '').trim(),
-      String(entry && entry.completedAt || '').trim(),
-      String(entry && entry.createdAt || '').trim()
     ]
   })
 
@@ -12459,7 +11269,6 @@ function buildPortalExamArchiveExcelHtml(snapshot){
         '<h2>사용자</h2>' + buildPortalHtmlTable(['role', 'adminScope', 'status', 'loginId', 'name', 'studentId', 'email', 'classIds'], userRows) +
         '<h2>CHECK 제출</h2>' + buildPortalHtmlTable(['setTitle', 'name', 'studentId', 'classIds', 'submittedAt', 'total', 'correct', 'wrong'], responseRows) +
         '<h2>질문있어요</h2>' + buildPortalHtmlTable(['setTitle', 'questionNumber', 'problemType', 'name', 'studentId', 'status', 'createdAt', 'prompt', 'userAnswer'], issueRows) +
-        '<h2>상담 요청</h2>' + buildPortalHtmlTable(['type', 'name', 'studentId', 'classIds', 'reasonChoice', 'reason', 'currentSubjects', 'withdrawalSubjects', 'requestedAt', 'content', 'status', 'completedAt', 'createdAt'], counselRows) +
         '<h2>PREP 영상 관리</h2>' + buildPortalHtmlTable(['setTitle', 'className', 'videoTitle', 'name', 'studentId', 'loginId', 'status', 'completedAt', 'updatedAt', 'videoUrl', 'progressSource', 'playSeconds', 'watchedSeconds', 'durationSeconds', 'completionPercent', 'automaticCompletedAt', 'legacyCompletedAt'], prepProgressReportRows) +
         '<h2>PREP 영상 시청 원본</h2>' + buildPortalHtmlTable(['setTitle', 'passageTitle', 'name', 'studentId', 'loginId', 'classId', 'status', 'completedAt', 'updatedAt', 'progressSource', 'playSeconds', 'watchedSeconds', 'durationSeconds', 'completionPercent', 'automaticCompletedAt', 'legacyCompletedAt'], prepProgressRows) +
         '<h2>PREP 세트</h2>' + buildPortalHtmlTable(['docId', 'title', 'classIds', 'updatedAt', 'passageCount'], prepSetRows) +
@@ -13011,16 +11820,6 @@ async function deletePortalCollectionDocuments(collectionName){
     writeLocalQuestionIssues([])
     return count
   }
-  if(collectionName === PORTAL_COUNSEL_REQUEST_COLLECTION){
-    const count = readLocalCounselRequests().length
-    writeLocalCounselRequests([])
-    return count
-  }
-  if(collectionName === PORTAL_COUNSEL_SLOT_COLLECTION){
-    const count = readLocalCounselSlots().length
-    writeLocalCounselSlots([])
-    return count
-  }
   if(collectionName === PORTAL_PREP_VIDEO_PROGRESS_COLLECTION){
     const count = readLocalPortalPrepVideoProgressRows().length
     writeLocalPortalPrepVideoProgressRows([])
@@ -13242,14 +12041,11 @@ function resetPortalUserState(){
   portalState.prepEntryRequest = null
   portalState.prepSyncError = ''
   portalState.prepEntryPhase = ''
-  ;['checkData', 'checkSyncPromise', 'prepSyncPromise', 'currentCheckSet', 'currentCheckSubmission', 'currentCounselEditRecord'].forEach(function(key){ portalState[key] = null })
-  ;['checkSetInventory', 'prepSetInventory', 'currentQuestionIssues', 'myCounselRequests', 'currentPrepVideoProgressRows'].forEach(function(key){ portalState[key] = [] })
+  ;['checkData', 'checkSyncPromise', 'prepSyncPromise', 'currentCheckSet', 'currentCheckSubmission'].forEach(function(key){ portalState[key] = null })
+  ;['checkSetInventory', 'prepSetInventory', 'currentQuestionIssues', 'currentPrepVideoProgressRows'].forEach(function(key){ portalState[key] = [] })
   portalState.prepVideoDrafts = {}
   portalState.currentCheckDraftAnswers = {}
   portalState.currentCheckEditTargets = {}
-  portalState.currentCounselEditId = ''
-  portalState.pendingCounselRequestId = ''
-  portalState.isSubmittingCounsel = false
   portalState.checkDataUserId = ''
   portalState.checkClassId = ''
   portalState.classSelectionReturnScreen = ''
@@ -13293,7 +12089,7 @@ function resetPortalUserState(){
       if(typeof syncPortalOverlayAccessibility === 'function') syncPortalOverlayAccessibility(modal, false)
     })
     document.body.classList.remove('modal-open')
-    ;['admin-stats', 'admin-type-list', 'admin-response-list', 'admin-issue-list', 'admin-counsel-list', 'admin-student-filter', 'admin-grammar-access-student-select', 'admin-grammar-access-summary', 'admin-grammar-progress-list', 'admin-grammar-progress-summary', 'superadmin-exam-overview'].forEach(function(id){
+    ;['admin-stats', 'admin-type-list', 'admin-response-list', 'admin-issue-list', 'admin-student-filter', 'admin-grammar-access-student-select', 'admin-grammar-access-summary', 'admin-grammar-progress-list', 'admin-grammar-progress-summary', 'superadmin-exam-overview'].forEach(function(id){
       const node = document.getElementById(id)
       if(node) node.replaceChildren()
     })
@@ -13344,7 +12140,6 @@ renderAdminScreen = async function(){
   await originalRenderAdminScreenForExamCenter()
   await renderAdminGrammarAccessManager()
   await renderSuperAdminExamCenter()
-  await renderAdminCounselRequests()
 }
 
 const portalAccessibleOverlays = new Map()

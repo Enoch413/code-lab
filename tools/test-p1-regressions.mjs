@@ -185,52 +185,6 @@ const plain = value => JSON.parse(JSON.stringify(value))
   assert.equal(ctx.portalState.currentCheckSubmission.answers[0].userAnswer,'A')
 }
 
-// Request, new slot and old slot move together, including retries, conflicts and failed commits.
-{
-  const records=new Map(), pendingWrites=[]
-  let failCommit=false, localWrites=0
-  const db={collection:collection=>({doc:id=>({key:collection+'/'+id})}),runTransaction:async callback=>{
-    const writes=[]
-    const tx={get:async ref=>{assert.equal(writes.length,0,'All transaction reads must precede writes');const data=records.get(ref.key);return {exists:!!data,data:()=>structuredClone(data)}},set:(ref,data,options)=>writes.push({ref,data:plain(data),merge:options?.merge})}
-    const result=await callback(tx)
-    if(failCommit)throw Error('offline')
-    for(const {ref,data,merge} of writes)records.set(ref.key,merge?{...records.get(ref.key),...data}:data)
-    pendingWrites.push(writes.length)
-    return result
-  }}
-  const ctx=vm.createContext({portalState:{firebaseEnabled:true,db,currentUser:{uid:'alice'},userSession:1},PORTAL_COUNSEL_REQUEST_COLLECTION:'requests',PORTAL_COUNSEL_SLOT_COLLECTION:'slots',
-    isCounselRequestOpen:row=>row.status==='open',getCounselSlotStartMs:()=>0,getCounselSlotEndMs:()=>60000,
-    readLocalCounselRequests:()=>[],writeLocalCounselRequests:()=>{localWrites++},Date})
-  load(ctx,['buildCounselSlotRecord','saveCloudCounselRequest','updateCounselRequestRecord'])
-  const payload={userId:'alice',classIds:['a'],slotId:'first',requestedAt:'synthetic',createdAt:'initial',updatedAt:'now',status:'open'}
-  failCommit=true
-  await assert.rejects(ctx.saveCloudCounselRequest('alice__request',payload),/offline/)
-  assert.equal(records.size,0,'A failed request must not leave a reserved slot')
-  failCommit=false
-  await ctx.saveCloudCounselRequest('alice__request',payload)
-  await ctx.saveCloudCounselRequest('alice__request',payload)
-  assert.equal(records.size,2,'Retry keeps a single request and slot')
-  failCommit=true
-  await assert.rejects(ctx.saveCloudCounselRequest('alice__request',{...payload,slotId:'second'}),/offline/)
-  assert.equal(records.get('slots/first').status,'open')
-  assert.equal(records.has('slots/second'),false)
-  failCommit=false
-  await ctx.saveCloudCounselRequest('alice__request',{...payload,slotId:'second'})
-  assert.equal(records.get('slots/first').status,'canceled')
-  assert.equal(records.get('requests/alice__request').slotId,'second')
-  records.set('slots/occupied',{requestId:'bob__request',userId:'bob',status:'open'})
-  await assert.rejects(ctx.saveCloudCounselRequest('alice__request',{...payload,slotId:'occupied'}),/conflict/)
-  assert.equal(records.get('slots/second').status,'open')
-  failCommit=true
-  assert.equal(await ctx.updateCounselRequestRecord('alice__request',{status:'canceled',updatedAt:'later'}),false)
-  assert.equal(records.get('requests/alice__request').status,'open')
-  failCommit=false
-  assert.equal(await ctx.updateCounselRequestRecord('alice__request',{status:'canceled',updatedAt:'later'}),true)
-  assert.equal(records.get('slots/second').status,'canceled')
-  assert.equal(localWrites,0)
-  assert.ok(pendingWrites.includes(3),'Moving a slot commits all three documents')
-}
-
 // The old destructive entry point cannot even read a database or prompt for confirmation.
 {
   let touched=0
@@ -241,4 +195,4 @@ const plain = value => JSON.parse(JSON.stringify(value))
   assert.match(read('index.html'),/id="superadmin-reset-cycle-btn" disabled/)
 }
 
-console.log('P1 regressions: scopes, assignments, account isolation, CHECK merge, cloud errors, atomic counseling and disabled reset: OK')
+console.log('P1 regressions: scopes, assignments, account isolation, CHECK merge, cloud errors, retired counseling and disabled reset: OK')

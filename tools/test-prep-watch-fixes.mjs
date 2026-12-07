@@ -89,7 +89,7 @@ const groups={
       const original=JSON.stringify(test.rows)
       Object.assign(ctx,{Date,portalState:{currentUser:{uid:'synthetic-admin'}},PORTAL_CLOUD_DOCS:{prep:'prep',check:'check'},PORTAL_CLASS_CATALOG_DOC:'classes',prepClasses:[],
         clonePlainData:structuredClone,getPortalDisplayIdentity:()=> 'Synthetic admin',normalizePortalPrepClassList:rows=>rows,
-        loadPortalExamState:async()=>({examName:'Synthetic archive'}),fetchAllPortalUsersForSuperAdmin:async()=>[student],fetchAllCheckResponses:async()=>[],fetchAllQuestionIssues:async()=>[],fetchAllCounselRequests:async()=>[],
+        loadPortalExamState:async()=>({examName:'Synthetic archive'}),fetchAllPortalUsersForSuperAdmin:async()=>[student],fetchAllCheckResponses:async()=>[],fetchAllQuestionIssues:async()=>[],
         fetchAllPortalPrepVideoProgress:async()=>test.rows,loadCloudSetDocs:async kind=>kind==='prep'?[{docId:'set-a',title:'Synthetic PREP',payload:{id:'set-a'}}]:[],loadCloudContentDoc:async id=>id==='classes'?{payload:{classes:[{id:'a',name:'Synthetic class'}]}}:null})
       const snapshot=await ctx.buildPortalExamArchiveSnapshot('Synthetic archive'),report=snapshot.prepVideoProgressReport
       assert.equal(report[0].progressSource,test.source);assert.equal(report[0].playSeconds,test.play);assert.equal(report[0].done,test.done);assert.equal(report[0].legacyCompletedAt,test.legacy)
