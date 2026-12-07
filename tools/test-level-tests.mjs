@@ -11,7 +11,8 @@ assert.doesNotMatch(portal + source, /(?:function\s+\w*Counsel|PORTAL_COUNSEL|co
 const screen = html.slice(html.indexOf('<div class="screen" id="level-test-screen">'), html.indexOf('<div class="screen" id="account-screen">'))
 for (const [id, url] of [
   ['level-test-vocabulary', 'https://vocacode-level-test.nimbler413.chatgpt.site/'],
-  ['level-test-grammar', 'https://grammarcode-diagnosis.nimbler413.chatgpt.site/']
+  ['level-test-grammar', 'https://grammarcode-diagnosis.nimbler413.chatgpt.site/'],
+  ['level-test-syntax', 'https://ipsicode-syntax-level.nimbler413.chatgpt.site/']
 ]) {
   const tag = screen.match(new RegExp('<a\\b[^>]*id="' + id + '"[^>]*>'))?.[0]
   assert.ok(tag, id)
@@ -20,8 +21,7 @@ for (const [id, url] of [
   assert.match(tag, /rel="noopener noreferrer"/)
 }
 assert.match(screen, /구문 레벨테스트/)
-assert.match(screen, /준비 중/)
-assert.doesNotMatch(screen, /<a[^>]*id="level-test-syntax"/)
+assert.doesNotMatch(screen, /준비 중/)
 assert.doesNotMatch(screen, /<iframe/)
 
 function definition(text, name) {

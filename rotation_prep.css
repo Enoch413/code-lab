@@ -8447,6 +8447,4 @@ a:focus-visible,
 .level-test-grid .portal-title{font-size:clamp(20px,2.3vw,28px);line-height:1.4;letter-spacing:-.03em;margin:12px 0;}
 .level-test-grid .portal-desc{display:block;margin:0;font-size:14px;line-height:1.6;color:var(--ink2);}
 .level-test-link:focus-visible{outline:3px solid var(--blue);outline-offset:4px;}
-.level-test-grid .level-test-coming-soon{cursor:default;box-shadow:none;}
-.level-test-grid .level-test-coming-soon:hover{transform:none;}
 @media(max-width:700px){.level-test-grid{grid-template-columns:1fr;}}

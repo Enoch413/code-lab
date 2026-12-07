@@ -2,7 +2,11 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
 const { chromium } = require('./browser-tests/node_modules/playwright');
 const root = path.resolve(__dirname, '..'), read = name => fs.readFileSync(path.join(root, name));
 const files = new Set(Object.keys(JSON.parse(read('tools/latest-public-release.json')).fileHashes));
-const targets = ['https://vocacode-level-test.nimbler413.chatgpt.site/', 'https://grammarcode-diagnosis.nimbler413.chatgpt.site/'];
+const targets = [
+  'https://vocacode-level-test.nimbler413.chatgpt.site/',
+  'https://grammarcode-diagnosis.nimbler413.chatgpt.site/',
+  'https://ipsicode-syntax-level.nimbler413.chatgpt.site/'
+];
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' ? { channel: 'msedge' } : {}) });
   let groups = 0;
@@ -39,7 +43,7 @@ const targets = ['https://vocacode-level-test.nimbler413.chatgpt.site/', 'https:
       assert.equal(await page.getByRole('heading', { name: '어휘 레벨테스트' }).count(), 1);
       assert.equal(await page.getByRole('heading', { name: '문법 레벨테스트' }).count(), 1);
       assert.equal(await page.getByRole('heading', { name: '구문 레벨테스트' }).count(), 1);
-      for (const [index, id] of ['level-test-vocabulary', 'level-test-grammar'].entries()) {
+      for (const [index, id] of ['level-test-vocabulary', 'level-test-grammar', 'level-test-syntax'].entries()) {
         const link = page.locator('#' + id); await link.focus();
         assert.equal(await link.getAttribute('target'), '_blank');
         assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
@@ -48,8 +52,7 @@ const targets = ['https://vocacode-level-test.nimbler413.chatgpt.site/', 'https:
         await popup.waitForLoadState(); assert.equal(popup.url(), targets[index]);
         assert.equal(await popup.evaluate(() => window.opener), null); await popup.close();
       }
-      assert.equal(await page.locator('#level-test-screen a').count(), 2);
-      assert.match(await page.locator('.level-test-coming-soon').innerText(), /준비 중/);
+      assert.equal(await page.locator('#level-test-screen a').count(), 3);
       assert.equal(await page.locator('[id*="counsel"], [data-counsel-type]').count(), 0);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       const heading = await page.locator('#level-test-screen .hd').boundingBox(), chrome = await page.locator('#app-chrome').boundingBox();
