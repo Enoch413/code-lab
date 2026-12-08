@@ -1711,6 +1711,7 @@ async function openGrammarUnit(unitId, options){
   const settings = options && typeof options === 'object' ? options : {}
   const requestedLevel = settings.levelId && getGrammarLevel(settings.levelId)
   const playerLevel = requestedLevel?.playlist ? requestedLevel : context.level
+  if(playerLevel.hidden) return openGrammarPortal()
   const partIndexes = getGrammarCoursePartIndexes(playerLevel, context.unit)
   if(!partIndexes.length) return openGrammarPortal(playerLevel.id)
   const user = portalState.currentUser
@@ -2277,7 +2278,7 @@ function getAccessibleGrammarChapters(level){
 
 function getAccessibleGrammarLevels(){
   return getGrammarCatalog().filter(function(level){
-    return getAccessibleGrammarChapters(level).length > 0
+    return !level.hidden && getAccessibleGrammarChapters(level).length > 0
   })
 }
 

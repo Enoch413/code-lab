@@ -4,6 +4,7 @@ window.GRAMMAR_CATALOG = [
   {
     "id": "lv01",
     "level": "LV.00",
+    "hidden": true,
     "bookCode": "GIS",
     "bookLabel": "STARTER",
     "bookTitle": "Grammar Inside Starter",

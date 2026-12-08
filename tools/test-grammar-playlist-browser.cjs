@@ -41,10 +41,17 @@ async function testPlaylist(browser, width) {
     await page.locator('#portal-grammar-lab-btn').click();
     const tabs = page.locator('#grammar-screen [role="tab"]');
     assert.deepEqual(await tabs.allTextContents().then(values => values.map(value => value.trim())), ['LV.00', 'LV.01', 'LV.02', 'LV.03', 'LV.04']);
-    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.00');
-    const starter = await tabs.first().boundingBox();
-    assert.ok(starter.width >= 44 && starter.height >= 44);
-    await tabs.first().focus();
+    const starterTab = page.locator('#grammar-tab-lv01');
+    assert.equal(await starterTab.isVisible(), false);
+    assert.equal(await starterTab.isDisabled(), true);
+    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.01');
+    await page.evaluate(() => restoreAppRoute({ screenId: 'grammar-player-screen', grammarLevelId: 'lv01', grammarUnitId: 'GIS-C00-U01', grammarPartIndex: 0 }));
+    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.01');
+    assert.equal(await page.evaluate(() => requestedGrammarPaths.length), 0, 'An old player route must not load a hidden course');
+    const firstVisibleTab = page.locator('#grammar-tab-lv02');
+    const firstTabBox = await firstVisibleTab.boundingBox();
+    assert.ok(firstTabBox.width >= 44 && firstTabBox.height >= 44);
+    await firstVisibleTab.focus();
     await page.keyboard.press('End');
     const highSchoolTab = page.getByRole('tab', { name: 'LV.04 고등학생용' });
     assert.equal(await highSchoolTab.getAttribute('aria-selected'), 'true');
@@ -104,6 +111,13 @@ async function testPlaylist(browser, width) {
       await openGrammarPortal('lv-high-school');
     });
     assert.equal(await highSchoolTab.isVisible(), false, 'Hide a course when the student has no eligible units');
+    assert.equal(await page.locator('#portal-screen').isVisible(), true, 'Return home when the only assigned course is hidden');
+    await page.evaluate(async () => {
+      const original = getGrammarLevel('lv01');
+      original.hidden = false;
+      await openGrammarPortal(original.id);
+    });
+    assert.equal(await starterTab.isVisible(), true, 'Turning off the flag restores the course');
     assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.00');
     assert.deepEqual(errors, []);
   } finally {
