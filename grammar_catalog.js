@@ -3,7 +3,7 @@
 window.GRAMMAR_CATALOG = [
   {
     "id": "lv01",
-    "level": "LV.01",
+    "level": "LV.00",
     "bookCode": "GIS",
     "bookLabel": "STARTER",
     "bookTitle": "Grammar Inside Starter",
@@ -470,7 +470,7 @@ window.GRAMMAR_CATALOG = [
   },
   {
     "id": "lv02",
-    "level": "LV.02",
+    "level": "LV.01",
     "bookCode": "GI1",
     "bookLabel": "1",
     "bookTitle": "Grammar Inside 1",
@@ -927,7 +927,7 @@ window.GRAMMAR_CATALOG = [
   },
   {
     "id": "lv03",
-    "level": "LV.03",
+    "level": "LV.02",
     "bookCode": "GI2",
     "bookLabel": "2",
     "bookTitle": "Grammar Inside 2",
@@ -1365,7 +1365,7 @@ window.GRAMMAR_CATALOG = [
   },
   {
     "id": "lv04",
-    "level": "LV.04",
+    "level": "LV.03",
     "bookCode": "GI3",
     "bookLabel": "3",
     "bookTitle": "Grammar Inside 3",
@@ -1804,3 +1804,45 @@ window.GRAMMAR_CATALOG = [
     ]
   }
 ];
+
+// Each occurrence selects the next part of that unit, in the lesson plan order.
+{
+  const highSchoolSequence = [
+    'GI2-C00-U01', 'GI1-C01-U01', 'GI1-C01-U02', 'GI1-C02-U01', 'GI1-C02-U02', 'GI1-C02-U03',
+    'GI1-C02-U04', 'GI2-C01-U01', 'GI2-C01-U01', 'GI2-C01-U02', 'GI1-C06-U01', 'GI1-C06-U02',
+    'GI1-C07-U01', 'GI1-C07-U02', 'GI2-C08-U01', 'GI2-C08-U02', 'GI1-C08-U01', 'GI1-C08-U02',
+    'GI1-C10-U01', 'GI1-C10-U02', 'GI1-C10-U03', 'GI2-C02-U01', 'GI3-C01-U01', 'GI3-C01-U02',
+    'GI3-C01-U02', 'GI3-C02-U01', 'GI2-C03-U03', 'GI3-C02-U02', 'GI1-C12-U01', 'GI1-C12-U02',
+    'GI1-C12-U03', 'GI1-C12-U04', 'GI1-C12-U05', 'GI1-C12-U05', 'GI2-C10-U02', 'GI3-C03-U01',
+    'GI3-C03-U01', 'GI3-C03-U02', 'GI3-C03-U02', 'GI3-C03-U03', 'GI3-C03-U03', 'GI3-C04-U01',
+    'GI3-C04-U01', 'GI3-C04-U02', 'GI3-C04-U02', 'GI3-C04-U03', 'GI3-C04-U03', 'GI3-C04-U04',
+    'GI3-C04-U05', 'GI3-C04-U05', 'GI3-C05-U01', 'GI3-C05-U02', 'GI3-C06-U01', 'GI3-C06-U02',
+    'GI3-C06-U03', 'GI3-C06-U03', 'GI3-C06-U03', 'GI3-C07-U01', 'GI3-C07-U02', 'GI3-C07-U02',
+    'GI1-C11-U01', 'GI1-C11-U03', 'GI3-C08-U01', 'GI2-C10-U01', 'GI3-C08-U02', 'GI3-C08-U02',
+    'GI3-C09-U01', 'GI3-C09-U02', 'GI3-C09-U03', 'GI3-C09-U03', 'GI3-C09-U03', 'GI3-C09-U04',
+    'GI3-C09-U04', 'GI3-C10-U01', 'GI3-C10-U02', 'GI3-C10-U03', 'GI3-C10-U03', 'GI3-C11-U01',
+    'GI3-C11-U02', 'GI3-C11-U03', 'GI3-C11-U03', 'GI3-C11-U03', 'GI3-C11-U03', 'GI3-C12-U01',
+    'GI3-C12-U01', 'GI3-C12-U01', 'GI3-C12-U02', 'GI3-C12-U02', 'GI3-C12-U02'
+  ];
+  const unitsById = new Map(window.GRAMMAR_CATALOG.flatMap(level =>
+    level.chapters.flatMap(chapter => chapter.units.map(unit => [unit.id, unit]))
+  ));
+  const nextPartById = new Map();
+  const playlist = highSchoolSequence.map(unitId => {
+    const unit = unitsById.get(unitId);
+    const partIndex = nextPartById.get(unitId) || 0;
+    if(!unit || !unit.videos[partIndex]) throw new Error('Invalid high-school GRAMMAR video: ' + unitId);
+    nextPartById.set(unitId, partIndex + 1);
+    return { unitId, partIndex };
+  });
+  const units = Array.from(nextPartById.keys(), unitId => unitsById.get(unitId));
+  window.GRAMMAR_CATALOG.push({
+    id: 'lv-high-school',
+    level: 'LV.04',
+    bookLabel: '고등학생용',
+    unitCount: units.length,
+    videoCount: playlist.length,
+    chapters: [{ number: '', title: '영상 목록', units }],
+    playlist
+  });
+}

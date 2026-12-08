@@ -16,6 +16,7 @@ const checks = [
   ['tools/test-admin-tools.mjs'],
   ['tools/test-level-tests.mjs'],
   ['--check', 'tools/test-level-tests-browser.cjs'],
+  ['--check', 'tools/test-grammar-playlist-browser.cjs'],
   ['tools/test-check-classes.mjs'],
   ['--check', 'tools/test-cross-app-browser.cjs'],
   ...['check-entry-loading','grammar-only-class','security-boundaries','student-creation-recovery','accessibility','p1-regressions','session-recovery','grammar-recovery','check-practice','critical-definitions','single-set-read','prep-entry','public-release','authenticated-video','legacy-rollout'].map(name=>['tools/test-' + name + '.mjs'])

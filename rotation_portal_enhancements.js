@@ -535,7 +535,13 @@ function bindPortalEnhancementEvents(){
       const target = event.target && typeof event.target.closest === 'function'
         ? event.target.closest('[data-grammar-unit-id]')
         : null
-      if(target) openGrammarUnit(target.dataset.grammarUnitId || '')
+      if(!target) return
+      const { grammarUnitId, grammarPlaylistPart } = target.dataset
+      const options = grammarPlaylistPart === undefined ? undefined : {
+        levelId: portalState.grammarLevelId,
+        partIndex: Number(grammarPlaylistPart)
+      }
+      openGrammarUnit(grammarUnitId, options)
     })
   }
   const grammarAccessStudentSelect = document.getElementById('admin-grammar-access-student-select')
@@ -1354,9 +1360,10 @@ function getGrammarVideoProgressRow(unitId, partIndex, rows){
   })[0] || null
 }
 
-function getGrammarUnitProgressState(unit, rows){
+function getGrammarUnitProgressState(unit, rows, partIndexes){
   const videos = Array.isArray(unit && unit.videos) ? unit.videos : []
-  const partRows = videos.map(function(fileName, partIndex){
+  const indexes = partIndexes || videos.map((fileName, index) => index)
+  const partRows = indexes.map(function(partIndex){
     return getGrammarVideoProgressRow(unit && unit.id, partIndex, rows)
   })
   const completedCount = partRows.filter(function(row){ return !!(row && row.completed) }).length
@@ -1364,13 +1371,13 @@ function getGrammarUnitProgressState(unit, rows){
     return !!(row && (row.completed || row.status === 'in_progress' || row.startedAt || row.currentTime > 0))
   }).length
   let status = 'pending'
-  if(videos.length && completedCount === videos.length) status = 'completed'
+  if(indexes.length && completedCount === indexes.length) status = 'completed'
   else if(startedCount > 0) status = 'in_progress'
   return {
     status: status,
     completedCount: completedCount,
     startedCount: startedCount,
-    totalCount: videos.length,
+    totalCount: indexes.length,
     rows: partRows
   }
 }
@@ -1615,7 +1622,7 @@ function syncGrammarPartStatusButtons(context){
 function syncGrammarPlayerWatchStatus(){
   const context = getCurrentGrammarUnitContext()
   if(!context) return
-  const unitState = getGrammarUnitProgressState(context.unit)
+  const unitState = getGrammarUnitProgressState(context.unit, undefined, getGrammarPlayerPartIndexes(context))
   const unitStatusNode = document.getElementById('grammar-player-unit-status')
   if(unitStatusNode){
     unitStatusNode.dataset.status = unitState.status
@@ -1663,6 +1670,15 @@ function getCurrentGrammarUnitContext(){
   return getGrammarUnitContext(portalState.grammarPlayer && portalState.grammarPlayer.unitId)
 }
 
+function getGrammarCoursePartIndexes(level, unit){
+  if(!level?.playlist) return unit.videos.map((fileName, index) => index)
+  return level.playlist.filter(entry => entry.unitId === unit.id).map(entry => entry.partIndex)
+}
+
+function getGrammarPlayerPartIndexes(context){
+  return getGrammarCoursePartIndexes(getGrammarLevel(portalState.grammarPlayer.levelId), context.unit)
+}
+
 function getGrammarResumePartIndex(unit, requestedPartIndex, hasRequestedPart){
   const videos = Array.isArray(unit && unit.videos) ? unit.videos : []
   if(hasRequestedPart){
@@ -1693,13 +1709,21 @@ async function openGrammarUnit(unitId, options){
     return
   }
   const settings = options && typeof options === 'object' ? options : {}
+  const requestedLevel = settings.levelId && getGrammarLevel(settings.levelId)
+  const playerLevel = requestedLevel?.playlist ? requestedLevel : context.level
+  const partIndexes = getGrammarCoursePartIndexes(playerLevel, context.unit)
+  if(!partIndexes.length) return openGrammarPortal(playerLevel.id)
+  const user = portalState.currentUser
+  const session = portalState.userSession
   await ensureCurrentGrammarProgressLoaded(false)
+  if(portalState.currentUser !== user || portalState.userSession !== session || !canAccessGrammarUnit(unitId)) return
   const hasRequestedPart = Object.prototype.hasOwnProperty.call(settings, 'partIndex') && Number.isInteger(Number(settings.partIndex))
-  const requestedPartIndex = getGrammarResumePartIndex(context.unit, settings.partIndex, hasRequestedPart)
+  let requestedPartIndex = getGrammarResumePartIndex(context.unit, settings.partIndex, hasRequestedPart)
+  if(!partIndexes.includes(requestedPartIndex)) requestedPartIndex = partIndexes[0]
 
   clearGrammarVideoResources()
-  portalState.grammarLevelId = context.level.id
-  portalState.grammarPlayer.levelId = context.level.id
+  portalState.grammarLevelId = playerLevel.id
+  portalState.grammarPlayer.levelId = playerLevel.id
   portalState.grammarPlayer.unitId = context.unit.id
   portalState.grammarPlayer.partIndex = requestedPartIndex
   renderGrammarPlayer(context)
@@ -1717,17 +1741,19 @@ function renderGrammarPlayer(context){
   const level = resolvedContext.level
   const chapter = resolvedContext.chapter
   const unit = resolvedContext.unit
+  const playerLevel = getGrammarLevel(portalState.grammarPlayer.levelId)
+  const partIndexes = getGrammarPlayerPartIndexes(resolvedContext)
   const partIndex = Math.min(
     Math.max(Number(portalState.grammarPlayer.partIndex) || 0, 0),
     Math.max(0, unit.videos.length - 1)
   )
   portalState.grammarPlayer.partIndex = partIndex
 
-  setElementTextSafe('grammar-player-level', level.level)
+  setElementTextSafe('grammar-player-level', playerLevel?.playlist ? playerLevel.level : level.level)
   setElementTextSafe('grammar-player-chapter', getGrammarChapterDisplayTitle(chapter))
   setElementTextSafe('grammar-player-unit-title', unit.title)
   setElementTextSafe('grammar-player-unit-number', 'UNIT ' + unit.number)
-  setElementTextSafe('grammar-player-part-summary', '영상 ' + unit.videoCount + '개')
+  setElementTextSafe('grammar-player-part-summary', '영상 ' + partIndexes.length + '개')
   setElementTextSafe('grammar-player-now-title', unit.title)
   setElementTextSafe('grammar-player-now-part', 'PART ' + String(partIndex + 1).padStart(2, '0'))
   const materialButton = document.getElementById('grammar-player-material-download')
@@ -1739,7 +1765,7 @@ function renderGrammarPlayer(context){
   const partList = document.getElementById('grammar-part-list')
   if(!partList) return
   partList.textContent = ''
-  unit.videos.forEach(function(fileName, index){
+  partIndexes.forEach(function(index){
     const button = document.createElement('button')
     const isActive = index === partIndex
     const progressRow = getGrammarVideoProgressRow(unit.id, index)
@@ -1757,7 +1783,7 @@ function renderGrammarPlayer(context){
     const meta = document.createElement('span')
     meta.textContent = unit.videos.length === 1
       ? '전체 영상'
-      : (index + 1) + ' / ' + unit.videos.length
+      : (partIndexes.indexOf(index) + 1) + ' / ' + partIndexes.length
     const watchStatusNode = document.createElement('small')
     watchStatusNode.className = 'grammar-part-watch-status'
     watchStatusNode.textContent = getGrammarProgressLabel(watchStatus)
@@ -1773,7 +1799,7 @@ async function selectGrammarVideoPart(partIndex, options){
   const context = getCurrentGrammarUnitContext()
   if(!context) return
   const normalizedIndex = Number(partIndex)
-  if(!Number.isInteger(normalizedIndex) || normalizedIndex < 0 || normalizedIndex >= context.unit.videos.length) return
+  if(!getGrammarPlayerPartIndexes(context).includes(normalizedIndex)) return
   await flushGrammarProgress('part-change')
   portalState.grammarPlayer.partIndex = normalizedIndex
   renderGrammarPlayer(context)
@@ -1898,14 +1924,18 @@ async function handleGrammarVideoEnded(){
       return
     }
   }
-  const nextPartIndex = Number(portalState.grammarPlayer.partIndex || 0) + 1
-  if(nextPartIndex < context.unit.videos.length){
+  const partIndexes = getGrammarPlayerPartIndexes(context)
+  const nextPartIndex = partIndexes.find(index => index > portalState.grammarPlayer.partIndex)
+  if(nextPartIndex !== undefined){
     await selectGrammarVideoPart(nextPartIndex, { autoplay: true })
     return
   }
-  const unitState = getGrammarUnitProgressState(context.unit)
+  const unitState = getGrammarUnitProgressState(context.unit, undefined, partIndexes)
   if(!shouldTrackGrammarProgress() || unitState.status === 'completed'){
-    showToast('이 유닛의 모든 영상을 시청 완료했습니다.', 'var(--green)')
+    const message = partIndexes.length < context.unit.videos.length
+      ? '이 유닛의 Lv.04 영상을 모두 시청했습니다.'
+      : '이 유닛의 모든 영상을 시청 완료했습니다.'
+    showToast(message, 'var(--green)')
   }
 }
 
@@ -2309,12 +2339,16 @@ function renderGrammarCourse(){
   const accessibleUnits = accessibleChapters.reduce(function(rows, entry){
     return rows.concat(entry.units)
   }, [])
-  const accessibleVideoCount = accessibleUnits.reduce(function(total, unit){
+  const unitsById = new Map(accessibleUnits.map(unit => [unit.id, unit]))
+  const playlistRows = level.playlist?.map(({ unitId, partIndex }, index) => ({
+    unit: unitsById.get(unitId), partIndex, position: index + 1
+  })).filter(row => row.unit)
+  const accessibleVideoCount = playlistRows?.length ?? accessibleUnits.reduce(function(total, unit){
     return total + Number(unit && unit.videoCount || 0)
   }, 0)
   list.classList.remove('grammar-course-list-error')
   list.setAttribute('aria-labelledby', 'grammar-tab-' + level.id)
-  setElementTextSafe('grammar-course-title', level.level)
+  setElementTextSafe('grammar-course-title', level.playlist ? level.level + ' · ' + level.bookLabel : level.level)
   setElementTextSafe('grammar-unit-count', accessibleUnits.length + ' UNITS')
   setElementTextSafe('grammar-video-count', accessibleVideoCount + ' VIDEOS')
 
@@ -2332,7 +2366,7 @@ function renderGrammarCourse(){
   list.textContent = ''
   accessibleChapters.forEach(function(accessEntry){
     const chapter = accessEntry.chapter
-    const chapterUnits = accessEntry.units
+    const rows = playlistRows || accessEntry.units.map(unit => ({unit}))
     const chapterCard = document.createElement('section')
     chapterCard.className = 'grammar-chapter-card'
 
@@ -2342,12 +2376,12 @@ function renderGrammarCourse(){
     chapterCopy.className = 'grammar-chapter-copy'
     const chapterKicker = document.createElement('div')
     chapterKicker.className = 'grammar-chapter-kicker'
-    chapterKicker.textContent = chapter.number === '00' ? 'BASICS' : 'CHAPTER ' + chapter.number
+    chapterKicker.textContent = level.playlist ? 'PLAYLIST' : (chapter.number === '00' ? 'BASICS' : 'CHAPTER ' + chapter.number)
     const chapterTitle = document.createElement('h3')
     chapterTitle.textContent = getGrammarChapterDisplayTitle(chapter)
     const chapterCount = document.createElement('span')
     chapterCount.className = 'grammar-chapter-count'
-    chapterCount.textContent = chapterUnits.length + ' UNIT' + (chapterUnits.length === 1 ? '' : 'S')
+    chapterCount.textContent = rows.length + (level.playlist ? ' 영상' : (rows.length === 1 ? ' UNIT' : ' UNITS'))
     chapterCopy.appendChild(chapterKicker)
     chapterCopy.appendChild(chapterTitle)
     chapterHead.appendChild(chapterCopy)
@@ -2356,7 +2390,8 @@ function renderGrammarCourse(){
 
     const unitList = document.createElement('div')
     unitList.className = 'grammar-unit-list'
-    chapterUnits.forEach(function(unit){
+    rows.forEach(function({ unit, partIndex, position }){
+      const isPlaylistRow = partIndex !== undefined
       const unitRow = document.createElement('div')
       unitRow.className = 'grammar-unit-row'
 
@@ -2365,20 +2400,24 @@ function renderGrammarCourse(){
       unitOpen.type = 'button'
       unitOpen.dataset.grammarUnitId = unit.id
       unitOpen.dataset.uiIconSkip = 'true'
-      unitOpen.setAttribute('aria-label', 'UNIT ' + unit.number + ' ' + unit.title + ' 영상 열기')
+      const indexLabel = isPlaylistRow ? String(position).padStart(2, '0') : 'UNIT ' + unit.number
+      const partLabel = isPlaylistRow ? 'PART ' + String(partIndex + 1).padStart(2, '0') : ''
+      const mediaLabel = isPlaylistRow ? partLabel : '영상 ' + unit.videoCount + '개'
+      if(isPlaylistRow) unitOpen.dataset.grammarPlaylistPart = String(partIndex)
+      unitOpen.setAttribute('aria-label', indexLabel + ' ' + unit.title + ' ' + (isPlaylistRow ? partLabel + ' ' : '') + '영상 열기')
 
       const unitIndex = document.createElement('span')
       unitIndex.className = 'grammar-unit-index'
-      unitIndex.textContent = 'UNIT ' + unit.number
+      unitIndex.textContent = indexLabel
       const unitTitle = document.createElement('strong')
       unitTitle.className = 'grammar-unit-title'
       unitTitle.textContent = unit.title
-      const unitProgress = getGrammarUnitProgressState(unit)
+      const unitProgress = getGrammarUnitProgressState(unit, undefined, isPlaylistRow ? [partIndex] : undefined)
       const unitSide = document.createElement('span')
       unitSide.className = 'grammar-unit-side'
       const unitMedia = document.createElement('span')
       unitMedia.className = 'grammar-unit-media'
-      unitMedia.textContent = '영상 ' + unit.videoCount + '개'
+      unitMedia.textContent = mediaLabel
       const unitWatch = document.createElement('span')
       unitWatch.className = 'grammar-unit-watch-status'
       unitWatch.dataset.status = unitProgress.status
@@ -3107,7 +3146,7 @@ function restoreAppRoute(route){
   if(route.screenId === 'portal-screen') return showPortalScreen()
   if(route.screenId === 'grammar-screen') return openGrammarPortal(route.grammarLevelId || 'lv01')
   if(route.screenId === 'grammar-player-screen'){
-    if(route.grammarUnitId) return openGrammarUnit(route.grammarUnitId, { partIndex: route.grammarPartIndex })
+    if(route.grammarUnitId) return openGrammarUnit(route.grammarUnitId, { levelId: route.grammarLevelId, partIndex: route.grammarPartIndex })
     return openGrammarPortal(route.grammarLevelId || 'lv01')
   }
   if(route.screenId === 'level-test-screen') return openLevelTestPortal()
@@ -5089,7 +5128,8 @@ function renderAdminGrammarAccessUnitList(selectedUnitIds){
     levelSelect.innerHTML = levels.map(function(entry){
       const levelId = String(entry && entry.id || '').trim()
       const selected = levelId === portalState.grammarAccessAdmin.selectedLevelId ? ' selected' : ''
-      return '<option value="' + escapeHtml(levelId) + '"' + selected + '>' + escapeHtml(entry && entry.level || levelId) + '</option>'
+      const label = entry.playlist ? entry.level + ' · ' + entry.bookLabel : entry.level || levelId
+      return '<option value="' + escapeHtml(levelId) + '"' + selected + '>' + escapeHtml(label) + '</option>'
     }).join('')
   }
 

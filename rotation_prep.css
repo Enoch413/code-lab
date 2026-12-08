@@ -5691,7 +5691,7 @@ body.app-screen-study-cafe .app-chrome{
   top:calc(var(--app-chrome-offset,84px) - 6px);
   z-index:12;
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(44px,1fr));
   gap:8px;
   margin:0 0 18px;
   padding:8px;
