@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {collectLatestPublicFiles,validateLatestPublicFiles,release} from './build-latest-public.mjs'
 assert.equal(process.argv.length,2,'No arguments accepted')
-assert.equal(release.sourceCommit,'c48b09e119a5578c82ea2d6a588aebe5e5218418')
+assert.equal(release.sourceCommit,'cd5cbd7ace8555d44f8eedb370802b2644f14fe8')
 assert.deepEqual(release.rulesSha256,{'firestore.rules':'70e28878a4612215222ab506a759ff67f772e298346c422da591b72d708a8ad4','storage.rules':'51d0fc31f1652438660db9b660d1e64f1030ce9fe97ece836a8376437766ff1a'})
 const files=collectLatestPublicFiles()
 assert.equal(files.size,21)
