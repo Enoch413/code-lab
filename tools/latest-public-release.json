@@ -1,21 +1,21 @@
 {
-  "sourceCommit": "cd5cbd7ace8555d44f8eedb370802b2644f14fe8",
+  "sourceCommit": "daed366e3d793e169455081be56d2de854c644ba",
   "rulesSha256": {
     "firestore.rules": "70e28878a4612215222ab506a759ff67f772e298346c422da591b72d708a8ad4",
     "storage.rules": "51d0fc31f1652438660db9b660d1e64f1030ce9fe97ece836a8376437766ff1a"
   },
   "fileHashes": {
-    "index.html": "3273f3a0179070f68635c285f8e35ca7af9a528dbe3c167cd16642c53a1f821e",
+    "index.html": "331ab40305655cc4d878f5f81680467858d29d700a2b4eb07d917a71141eebdc",
     "ROTATION_PREP_MOBILE.html": "69d56d3ad5cd0ab2feafa2be15cae4d893bde5865571b7d9f5bab3a2b8b8e6ea",
-    "rotation_prep.css": "3788fb2cb3d3fdbd2d087a86afeb66bf4add28b68bf22a89aa33acd0bf29b5bd",
+    "rotation_prep.css": "d760c83dbf88d45b96650ecbc3b066c26da2a95c00f0cdd9a49ed60abf7457ef",
     "firebase-config.js": "8066b40a085acc7c7d5ba4ec0da743621ee9d70460c4fff244f7b0599d6dfde6",
     "rotation_prep_core.js": "3ee39e933183ecb17186a2d3942b42a6ce7ab574208154dbc64b9f0a87552ed3",
     "rotation_prep_bundle.js": "6a10019b0fa216f12746b4d2f256807a322cc7130a85fcaa4a7bbe0432540802",
     "rotation_prep_passages.js": "fd1c0ea52e393dd5e4f6225eda9153c638cefda958512e8dcb66ad27d149428c",
     "rotation_prep_ui.js": "d704cac3f3e73ad546b2d3d1a0b0dc7a49a0d6024f70bd8f7b49cd0800ae3966",
     "rotation_portal.js": "08aab11354ed2f66e23526d7e527063aa0e3baf3137d1d65c28a5393bc75b264",
-    "rotation_portal_enhancements.js": "bcbb9c0d3e97e1a0587f7ac963eaed8bc30a264c173407d9fd0df3c7f5119901",
-    "grammar_catalog.js": "6e75fd95a837488e5023b5a57ac69e96515f180027830acb6f4acfe72a80819e",
+    "rotation_portal_enhancements.js": "af580cd3118868a7fc2ef002e4d0fea47429bd14cc6cf63f370772bc80ceccb2",
+    "grammar_catalog.js": "4d2a0a04e7aabeb09648a347a936e79a80b35f45633901c2ac6b54af130b02bd",
     "manifest.webmanifest": "35b4f0a048f6debe6d9ce8f927049e90c8c035850ad1e645d2b1b961663afd58",
     "service-worker.js": "f6b91d700cbe44d8b918548e341dd6368a6319d56281807816d914ceddfc3e1e",
     "prep-icon-180.png": "5cdaf3034a0081c49d82981def8ccd67b2a8d77fb1d315d457b899d7e8830cf5",
