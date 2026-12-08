@@ -2,6 +2,7 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
 const { chromium } = require('./browser-tests/node_modules/playwright');
 const root = path.resolve(__dirname, '..'), read = name => fs.readFileSync(path.join(root, name));
 const files = new Set(Object.keys(JSON.parse(read('tools/latest-public-release.json')).fileHashes));
+const homeTarget = 'https://ipsicode-level-tests.nimbler413.chatgpt.site/';
 const targets = [
   'https://vocacode-level-test.nimbler413.chatgpt.site/',
   'https://grammarcode-diagnosis.nimbler413.chatgpt.site/',
@@ -16,7 +17,7 @@ const targets = [
       const denied = [], errors = [];
       await context.route('**/*', async route => {
         const url = new URL(route.request().url());
-        if (targets.includes(url.href)) return route.fulfill({ contentType: 'text/html', body: '<title>Synthetic external test</title>' });
+        if (url.href === homeTarget || targets.includes(url.href)) return route.fulfill({ contentType: 'text/html', body: '<title>Synthetic external test</title>' });
         if (url.origin === 'http://127.0.0.1:4177') {
           const name = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
           if (files.has(name)) return route.fulfill({ body: read(name), contentType: name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : name.endsWith('.html') ? 'text/html' : 'application/octet-stream' });
@@ -38,7 +39,16 @@ const targets = [
         showPortalScreen();
       });
       assert.equal(await page.locator('#portal-level-test-btn').isVisible(), true);
+      const homePopupPromise = context.waitForEvent('page');
       await page.locator('#portal-level-test-btn').focus(); await page.keyboard.press('Enter');
+      const homePopup = await homePopupPromise;
+      await homePopup.waitForLoadState();
+      assert.equal(homePopup.url(), homeTarget);
+      assert.equal(await homePopup.evaluate(() => window.opener), null);
+      await homePopup.close();
+      assert.equal(await page.locator('#portal-screen').isVisible(), true);
+      await page.locator('#app-menu-btn').click();
+      await page.locator('#drawer-level-test-btn').click();
       await page.waitForFunction(() => document.querySelector('#level-test-screen').classList.contains('active'));
       assert.equal(await page.getByRole('heading', { name: '어휘 레벨테스트' }).count(), 1);
       assert.equal(await page.getByRole('heading', { name: '문법 레벨테스트' }).count(), 1);
@@ -76,9 +86,19 @@ const targets = [
         assert.equal(await page.locator('#level-test-screen').isVisible(), true);
       }
       await page.evaluate(() => { portalState.currentProfile.classIds = ['class-grammar-only']; showPortalScreen(); });
-      assert.equal(await page.locator('#portal-level-test-btn').isVisible(), false);
+      assert.equal(await page.locator('#portal-level-test-btn').isVisible(), true);
+      assert.equal(await page.locator('#portal-prep-btn').isVisible(), false);
+      assert.equal(await page.locator('#portal-check-btn').isVisible(), false);
+      const grammarStudentPopupPromise = context.waitForEvent('page');
+      await page.locator('#portal-level-test-btn').click();
+      const grammarStudentPopup = await grammarStudentPopupPromise;
+      await grammarStudentPopup.waitForLoadState();
+      assert.equal(grammarStudentPopup.url(), homeTarget);
+      await grammarStudentPopup.close();
       await page.evaluate(() => openLevelTestPortal());
       assert.equal(await page.locator('#level-test-screen').isVisible(), false);
+      await page.evaluate(() => { portalState.currentProfile.role = 'admin'; showPortalScreen(); });
+      assert.equal(await page.locator('#portal-level-test-btn').isVisible(), true);
       assert.deepEqual(await page.evaluate(() => [localStorage.getItem('rotation_portal_counsel_requests_v1'), localStorage.getItem('rotation_portal_counsel_slots_v1')]), ['[{"id":"synthetic-preserved-record"}]', '[{"id":"synthetic-preserved-slot"}]']);
       assert.deepEqual(denied, []); assert.deepEqual(errors, []);
       await context.close(); groups++;

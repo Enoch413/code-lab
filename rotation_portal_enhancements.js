@@ -864,7 +864,13 @@ function ensurePortalScreenAccess(screenId){
 
 function syncRegularPortalAccessVisibility(){
   const restricted = isGrammarOnlyStudent()
-  ;['prep', 'check', 'level-test', 'study-cafe'].forEach(function(module){
+  const homeLevelTest = document.getElementById('portal-level-test-btn')
+  if(homeLevelTest){
+    const visible = !!portalState.currentUser && !portalState.currentProfile?.loginDisabled
+    homeLevelTest.classList.toggle('hidden', !visible)
+    homeLevelTest.setAttribute('aria-hidden', String(!visible))
+  }
+  ;['prep', 'check', 'study-cafe'].forEach(function(module){
     ;['portal-', 'drawer-'].forEach(function(prefix){
       const node = document.getElementById(prefix + module + '-btn')
       if(!node) return
@@ -873,6 +879,12 @@ function syncRegularPortalAccessVisibility(){
       node.setAttribute('aria-hidden', restricted ? 'true' : 'false')
     })
   })
+  const drawerLevelTest = document.getElementById('drawer-level-test-btn')
+  if(drawerLevelTest){
+    drawerLevelTest.classList.toggle('hidden', restricted)
+    drawerLevelTest.disabled = restricted
+    drawerLevelTest.setAttribute('aria-hidden', String(restricted))
+  }
 }
 
 function ensureGrammarAccess(){

@@ -139,7 +139,6 @@ function bindPortalEvents(){
   const submitBtn = document.getElementById('auth-submit-btn')
   const portalPrepBtn = document.getElementById('portal-prep-btn')
   const portalCheckBtn = document.getElementById('portal-check-btn')
-  const portalLevelTestBtn = document.getElementById('portal-level-test-btn')
   const portalAdminBtn = document.getElementById('portal-admin-btn')
   const portalRefreshBtn = document.getElementById('portal-refresh-btn')
   const portalLogoutBtn = document.getElementById('portal-logout-btn')
@@ -162,7 +161,6 @@ function bindPortalEvents(){
   if(submitBtn) submitBtn.addEventListener('click', submitAuthForm)
   if(portalPrepBtn) portalPrepBtn.addEventListener('click', openPrepPortal)
   if(portalCheckBtn) portalCheckBtn.addEventListener('click', openCheckPortal)
-  if(portalLevelTestBtn) portalLevelTestBtn.addEventListener('click', openLevelTestPortal)
   if(portalAdminBtn) portalAdminBtn.addEventListener('click', openAdminPortal)
   if(portalRefreshBtn) portalRefreshBtn.addEventListener('click', refreshPortalData)
   if(portalLogoutBtn) portalLogoutBtn.addEventListener('click', logoutPortal)
@@ -2162,7 +2160,6 @@ function applyPortalCopy(){
 
   hydratePortalCard('portal-prep-btn', '학습', 'PREP', '내 반에 배정된 세트를 열고 지문을 미리 공부합니다.')
   hydratePortalCard('portal-check-btn', '제출', 'CHECK', '푼 문제만 제출하고, 제출한 문항의 정답과 해설을 바로 확인합니다.')
-  hydratePortalCard('portal-level-test-btn', '레벨테스트', 'LEVEL TEST', '어휘·문법·구문 레벨테스트를 선택합니다.')
   hydratePortalCard('portal-admin-btn', '관리', 'ADMIN', '학생별 오답과 문제 유형 통계를 확인합니다.')
 
   setElementText('check-back-btn', '메인')
@@ -2785,7 +2782,6 @@ function applyPortalCopy(){
   setQueryText('#check-set-screen .class-bar-label', '현재 CHECK 세트')
   hydratePortalCard('portal-prep-btn', '학습', 'PREP', '내 반에 배정된 세트를 열고 지문을 미리 공부합니다.')
   hydratePortalCard('portal-check-btn', '제출', 'CHECK', '푼 문제만 제출하고, 제출한 문항의 정답과 해설을 바로 확인합니다.')
-  hydratePortalCard('portal-level-test-btn', '레벨테스트', 'LEVEL TEST', '')
   hydratePortalCard('portal-admin-btn', '관리', 'ADMIN', '학생별 오답과 문제 유형 통계를 확인합니다.')
 
   setElementText('level-test-back-btn', '메인')
@@ -2806,7 +2802,6 @@ function bindPortalEvents(){
   const submitBtn = document.getElementById('auth-submit-btn')
   const portalPrepBtn = document.getElementById('portal-prep-btn')
   const portalCheckBtn = document.getElementById('portal-check-btn')
-  const portalLevelTestBtn = document.getElementById('portal-level-test-btn')
   const portalAdminBtn = document.getElementById('portal-admin-btn')
   const portalRefreshBtn = document.getElementById('portal-refresh-btn')
   const portalLogoutBtn = document.getElementById('portal-logout-btn')
@@ -2828,7 +2823,6 @@ function bindPortalEvents(){
   if(submitBtn) submitBtn.addEventListener('click', submitAuthForm)
   if(portalPrepBtn) portalPrepBtn.addEventListener('click', openPrepPortal)
   if(portalCheckBtn) portalCheckBtn.addEventListener('click', openCheckPortal)
-  if(portalLevelTestBtn) portalLevelTestBtn.addEventListener('click', openLevelTestPortal)
   if(portalAdminBtn) portalAdminBtn.addEventListener('click', openAdminPortal)
   if(portalRefreshBtn) portalRefreshBtn.addEventListener('click', refreshPortalData)
   if(portalLogoutBtn) portalLogoutBtn.addEventListener('click', logoutPortal)

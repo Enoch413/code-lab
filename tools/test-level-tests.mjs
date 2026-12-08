@@ -4,7 +4,11 @@ import vm from 'node:vm'
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
 const html = read('index.html'), portal = read('rotation_portal.js'), source = read('rotation_portal_enhancements.js')
-assert.ok(html.includes('id="portal-level-test-btn"'), 'Replace the home COUNSEL entry')
+const homeLink = html.match(/<a\b[^>]*id="portal-level-test-btn"[^>]*>/)?.[0]
+assert.ok(homeLink, 'The home card should be a direct external link')
+assert.match(homeLink, /href="https:\/\/ipsicode-level-tests\.nimbler413\.chatgpt\.site\/"/)
+assert.match(homeLink, /target="_blank"/)
+assert.match(homeLink, /rel="noopener noreferrer"/)
 assert.ok(html.includes('data-drawer-action="level-test"'))
 assert.doesNotMatch(html, /counsel|상담/i, 'Remove student and administrator counseling screens')
 assert.doesNotMatch(portal + source, /(?:function\s+\w*Counsel|PORTAL_COUNSEL|counselRequests|counselSlots)/, 'Remove counseling requests, slots and archive reads')
