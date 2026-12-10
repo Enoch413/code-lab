@@ -1840,6 +1840,7 @@ window.GRAMMAR_CATALOG = [
   window.GRAMMAR_CATALOG.push({
     id: 'lv-high-school',
     level: 'LV.04',
+    staffOnly: true,
     bookLabel: '고등학생용',
     unitCount: units.length,
     videoCount: playlist.length,

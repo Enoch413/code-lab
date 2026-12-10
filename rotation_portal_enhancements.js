@@ -1711,13 +1711,14 @@ async function openGrammarUnit(unitId, options){
   const settings = options && typeof options === 'object' ? options : {}
   const requestedLevel = settings.levelId && getGrammarLevel(settings.levelId)
   const playerLevel = requestedLevel?.playlist ? requestedLevel : context.level
-  if(playerLevel.hidden) return openGrammarPortal()
+  if(!canOpenGrammarLevel(playerLevel)) return openGrammarPortal()
   const partIndexes = getGrammarCoursePartIndexes(playerLevel, context.unit)
   if(!partIndexes.length) return openGrammarPortal(playerLevel.id)
   const user = portalState.currentUser
   const session = portalState.userSession
   await ensureCurrentGrammarProgressLoaded(false)
   if(portalState.currentUser !== user || portalState.userSession !== session || !canAccessGrammarUnit(unitId)) return
+  if(!canOpenGrammarLevel(playerLevel)) return openGrammarPortal()
   const hasRequestedPart = Object.prototype.hasOwnProperty.call(settings, 'partIndex') && Number.isInteger(Number(settings.partIndex))
   let requestedPartIndex = getGrammarResumePartIndex(context.unit, settings.partIndex, hasRequestedPart)
   if(!partIndexes.includes(requestedPartIndex)) requestedPartIndex = partIndexes[0]
@@ -2276,9 +2277,13 @@ function getAccessibleGrammarChapters(level){
   })
 }
 
+function canOpenGrammarLevel(level){
+  return !level.hidden && (!level.staffOnly || isPortalAdmin())
+}
+
 function getAccessibleGrammarLevels(){
   return getGrammarCatalog().filter(function(level){
-    return !level.hidden && getAccessibleGrammarChapters(level).length > 0
+    return canOpenGrammarLevel(level) && getAccessibleGrammarChapters(level).length > 0
   })
 }
 
