@@ -29,14 +29,37 @@ async function testSyntax(page) {
     nodes.map(n => n.dataset.drawerAction).filter(s => ['prep','check','grammar-lab','syntax','level-test'].includes(s))
   ), ['prep','check','grammar-lab','syntax','level-test']);
   await home.click();
-  for (const [id, size] of [['intro',56], ['basic',101]]) {
+  const contents = {
+    intro: {
+      chapters: [5,5,4,5,5,4,4,4,5,6,4,5], parts: 4, references: 13,
+      pages: [24,26,28,30,32,38,39,40,41,42,48,50,52,54,60,61,62,64,65,72,74,76,78,79,84,86,88,90,98,100,102,104,110,112,114,116,122,124,126,127,128,134,136,137,138,140,142,148,150,152,154,162,164,166,168,170]
+    },
+    basic: {
+      chapters: [7,7,6,6,5,6,6,7,6,3,4,9,8,6,7,8], parts: 5, references: 18,
+      pages: [24,25,26,28,29,30,31,36,37,38,39,40,41,42,46,48,50,52,54,56,60,62,64,65,66,67,72,73,74,76,78,82,83,84,86,88,89,94,95,97,98,99,100,104,105,106,107,108,109,110,116,118,120,121,122,124,128,130,132,138,140,142,144,150,151,152,154,155,156,157,158,160,164,165,166,167,168,169,170,172,178,179,180,180,182,183,186,188,190,191,192,193,194,200,202,204,205,206,208,209,211]
+    }
+  };
+  for (const [id, {chapters, parts, references, pages}] of Object.entries(contents)) {
     if (id === 'basic') await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#syntax-tab-' + id).getAttribute('aria-selected'), 'true');
-    assert.deepEqual(await units.allTextContents(), Array.from({length:size}, (_, i) => 'UNIT ' + String(i+1).padStart(String(size).length,'0')));
+    const list = page.locator('#syntax-course-list');
+    assert.equal(await list.locator('h3').count(), parts);
+    assert.deepEqual(await list.locator('.grammar-chapter-card').evaluateAll(cards => cards.map(c => c.querySelectorAll('button').length)), chapters);
+    assert.equal(await list.locator('.syntax-reference').count(), references);
+    assert.equal(await list.locator('button').count(), pages.length);
+    assert.deepEqual(await units.locator('.grammar-unit-index').allTextContents(), pages.map((_, i) => 'UNIT ' + String(i+1).padStart(2,'0')));
+    assert.deepEqual(await units.locator('.grammar-unit-media').allTextContents(), pages.map(p => 'p. ' + p));
+    assert.ok(await units.evaluateAll(nodes => nodes.every((node,i) =>
+      Number(node.dataset.syntaxUnit) === i+1 && node.querySelector('.grammar-unit-title').textContent.trim() &&
+      node.getAttribute('aria-label').includes(node.querySelector('.grammar-unit-title').textContent)
+    )));
     assert.ok((await units.first().boundingBox()).height >= 44);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   await units.last().click();
+  assert.equal(await page.locator('#syntax-player-title').innerText(), '주어를 부사로 해석해야 하는 구문');
+  assert.equal(await page.locator('#syntax-player-chapter').innerText(), 'CHAPTER 16 · 특수구문');
+  assert.equal(await page.locator('#syntax-player-page').innerText(), '교재 211쪽');
   assert.equal(await page.locator('#syntax-next-btn').isDisabled(), true);
   await page.locator('#syntax-retry-btn').click();
   await page.locator('#syntax-prev-btn').click();
@@ -46,7 +69,8 @@ async function testSyntax(page) {
   assert.equal(await page.evaluate(() => document.activeElement.dataset.syntaxUnit), '100');
   await page.goForward();
   await page.locator('#syntax-player-screen').waitFor({state:'visible'});
-  assert.equal(await page.locator('#syntax-player-title').innerText(), 'UNIT 100');
+  assert.equal(await page.locator('#syntax-player-unit-number').innerText(), 'UNIT 100');
+  assert.equal(await page.locator('#syntax-player-title').innerText(), '부정구문');
   await page.goBack();
   await units.nth(99).click();
   assert.equal(await page.evaluate(() => history.state.appRoute.syntaxUnit), 100, 'Reopening the same unit must push a player route');
@@ -103,6 +127,20 @@ async function testSyntax(page) {
   await page.locator('#app-menu-btn').click();
   await page.locator('#drawer-syntax-btn').click();
   assert.ok(await page.locator('#syntax-screen').isVisible());
+  const paths = await page.evaluate(async () => {
+    for(const level of SYNTAX_LEVELS){
+      openSyntaxPortal(level.id);
+      const buttons = Array.from(document.querySelectorAll('[data-syntax-unit]'));
+      for(const button of buttons){
+        await openSyntaxUnit(level.id, Number(button.dataset.syntaxUnit));
+        if(document.getElementById('syntax-player-title').textContent !== button.querySelector('.grammar-unit-title').textContent) throw Error('Player title drift');
+      }
+    }
+    return syntaxRequests;
+  });
+  assert.deepEqual(paths, Object.entries(contents).flatMap(([id,{pages}]) =>
+    pages.map((_,i) => 'videos/syntax/' + id + '-' + String(i+1).padStart(id === 'basic' ? 3 : 2,'0') + '.mp4')
+  ));
 }
 
 async function testPlaylist(browser, width) {

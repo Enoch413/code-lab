@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./rotation_prep.css?v=syntax-01">
+<link rel="stylesheet" href="./rotation_prep.css?v=syntax-toc-01">
 </head>
 <body>
 <a class="skip-link" href="#app-main">본문으로 건너뛰기</a>
@@ -301,24 +301,32 @@
   <section class="grammar-course-hero" aria-labelledby="syntax-course-title">
     <div class="grammar-course-kicker">CURRENT COURSE</div>
     <h2 id="syntax-course-title"></h2>
-    <div class="grammar-course-stats"><span id="syntax-unit-count"></span></div>
+    <div class="grammar-course-stats">
+      <span id="syntax-chapter-count"></span>
+      <span id="syntax-unit-count"></span>
+    </div>
   </section>
   <div class="grammar-level-tabs" role="tablist" aria-label="구문 레벨 선택">
     <button class="grammar-level-tab" type="button" role="tab" id="syntax-tab-intro" data-syntax-level="intro" aria-controls="syntax-course-list" aria-selected="true" data-ui-icon-skip="true"><strong>입문</strong></button>
     <button class="grammar-level-tab" type="button" role="tab" id="syntax-tab-basic" data-syntax-level="basic" aria-controls="syntax-course-list" aria-selected="false" tabindex="-1" data-ui-icon-skip="true"><strong>기본</strong></button>
   </div>
-  <div id="syntax-course-list" role="tabpanel" aria-labelledby="syntax-tab-intro"></div>
+  <div class="grammar-course-list" id="syntax-course-list" role="tabpanel" aria-labelledby="syntax-tab-intro"></div>
 </div>
 
 <div class="screen" id="syntax-player-screen">
   <div class="hd grammar-head"><h1>SYNTAX</h1><span class="sub">VIDEO COURSE</span></div>
   <section class="grammar-player-summary">
     <div class="grammar-player-level" id="syntax-player-level"></div>
+    <div class="grammar-player-chapter" id="syntax-player-chapter"></div>
     <h2 id="syntax-player-title" tabindex="-1"></h2>
+    <div class="grammar-player-unit-meta">
+      <span id="syntax-player-unit-number"></span>
+      <span id="syntax-player-page"></span>
+    </div>
   </section>
   <div class="grammar-player-card">
     <div class="grammar-video-stage" id="syntax-video-stage" data-state="idle">
-      <video class="grammar-video-player" id="syntax-video-player" controls controlslist="nodownload" playsinline preload="metadata" aria-labelledby="syntax-player-level syntax-player-title"></video>
+      <video class="grammar-video-player" id="syntax-video-player" controls controlslist="nodownload" playsinline preload="metadata" aria-labelledby="syntax-player-level syntax-player-unit-number syntax-player-title"></video>
       <div class="grammar-video-status" id="syntax-video-status" data-state="idle" aria-live="polite">
         <div class="grammar-video-spinner" aria-hidden="true"></div>
         <strong id="syntax-video-message"></strong>
@@ -956,6 +964,6 @@
 <script src="./rotation_prep_ui.js?v=20261109-check-classes-01"></script>
 <script src="./rotation_portal.js?v=20261208-level-test-home-01"></script>
 <script src="./grammar_catalog.js?v=grammar-staff-preview-01"></script>
-<script src="./rotation_portal_enhancements.js?v=syntax-01"></script>
+<script src="./rotation_portal_enhancements.js?v=syntax-toc-01"></script>
 </body>
 </html>

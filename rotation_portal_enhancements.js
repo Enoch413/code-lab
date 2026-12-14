@@ -1081,9 +1081,282 @@ function runDrawerAction(action){
   if(action === 'logout') return logoutPortal()
 }
 
+// [unit number or book-only label, page, title]. Only numeric entries map to videos.
 const SYNTAX_LEVELS = [
-  { id: 'intro', title: '천일문 입문', count: 56 },
-  { id: 'basic', title: '천일문 기본', count: 101 }
+  {
+    id: 'intro', title: '천일문 입문', count: 56,
+    parts: [
+      { title: '문장 독해의 출발점, 동사', chapters: [
+        { title: '문장의 기본 구조와 동사', rows: [
+          [1, 24, '주어+동사'],
+          [2, 26, '주어+동사+보어'],
+          [3, 28, '주어+동사+목적어'],
+          [4, 30, '주어+동사+간접목적어+직접목적어'],
+          [5, 32, '주어+동사+목적어+보어'],
+          ['Chapter Exercises 01', 34]
+        ] },
+        { title: '동사를 통해 드러나는 시제', rows: [
+          [6, 38, '현재시제가 나타내는 때 · 의미'],
+          [7, 39, '과거시제 · 미래시제'],
+          [8, 40, '현재진행형이 나타내는 때 · 의미'],
+          [9, 41, '과거진행형 · 미래진행형'],
+          [10, 42, '현재완료형의 개념과 의미'],
+          ['Chapter Exercises 02', 44]
+        ] },
+        { title: '동사에 의미를 더하는 조동사', rows: [
+          [11, 48, 'can / may'],
+          [12, 50, 'must / should'],
+          [13, 52, 'will / would / used to'],
+          [14, 54, '조동사+have p.p.'],
+          ['Chapter Exercises 03', 56]
+        ] },
+        { title: '주어와 동사의 관계를 보여주는 태', rows: [
+          [15, 60, '주어가 동작을 받는 표현, be p.p.'],
+          [16, 61, '시제 형태에 주의할 수동태'],
+          [17, 62, '주의해야 할 수동태'],
+          [18, 64, '주어+be p.p.+목적어'],
+          [19, 65, '주어+be p.p.+명사/형용사 보어'],
+          ['Chapter Exercises 04', 66]
+        ] }
+      ] },
+      { title: '동사의 또 다른 활용, 준동사', chapters: [
+        { title: '명사 역할을 하는 to-v, v-ing', rows: [
+          [20, 72, '주어로 쓰이는 to-v와 v-ing'],
+          [21, 74, '목적어로 쓰이는 to-v와 v-ing Ⅰ'],
+          [22, 76, '목적어로 쓰이는 to-v와 v-ing Ⅱ'],
+          [23, 78, '주어를 보충 설명하는 to-v와 v-ing'],
+          [24, 79, '의문사+to-v'],
+          ['Chapter Exercises 05', 80]
+        ] },
+        { title: '명사를 수식하는 to-v, v-ing, p.p.', rows: [
+          [25, 84, '명사를 수식하는 to-v'],
+          [26, 86, '명사를 수식하는 v-ing, p.p.'],
+          [27, 88, '감정을 나타내는 v-ing, p.p.'],
+          [28, 90, '목적어를 보충 설명하는 to-v, v, v-ing, p.p.'],
+          ['Chapter Exercises 06', 93]
+        ] },
+        { title: '부사 역할을 하는 to-v / 분사구문', rows: [
+          [29, 98, '부사 역할을 하는 to-v의 해석 Ⅰ'],
+          [30, 100, '부사 역할을 하는 to-v의 해석 Ⅱ'],
+          [31, 102, '분사구문의 해석'],
+          [32, 104, '주의할 분사구문의 형태'],
+          ['Chapter Exercises 07', 105]
+        ] }
+      ] },
+      { title: '문장의 확장, 절', chapters: [
+        { title: '주어/목적어/보어로 쓰이는 명사절', rows: [
+          [33, 110, 'that절'],
+          [34, 112, 'whether/if절'],
+          [35, 114, '의문사절 Ⅰ'],
+          [36, 116, '의문사절 Ⅱ'],
+          ['Chapter Exercises 08', 118]
+        ] },
+        { title: '관계사절 Ⅰ', rows: [
+          [37, 122, '주격 관계대명사 who, which, that'],
+          [38, 124, '목적격 관계대명사 who(m), which, that'],
+          [39, 126, '관계대명사 whose'],
+          [40, 127, '전치사+관계대명사'],
+          [41, 128, '관계부사 when, where, why, how'],
+          ['Chapter Exercises 09', 130]
+        ] },
+        { title: '관계사절 Ⅱ · 부사절', rows: [
+          [42, 134, '콤마(,) 뒤의 관계대명사절'],
+          [43, 136, '콤마(,) 뒤의 관계부사절'],
+          [44, 137, '관계대명사 what'],
+          [45, 138, '시간/조건의 부사절'],
+          [46, 140, '원인/목적/결과의 부사절'],
+          [47, 142, '대조의 부사절'],
+          ['Chapter Exercises 10', 143]
+        ] }
+      ] },
+      { title: '주요 구문', chapters: [
+        { title: '부정/비교/가정법', rows: [
+          [48, 148, '부정구문'],
+          [49, 150, '비교구문 Ⅰ'],
+          [50, 152, '비교구문 Ⅱ'],
+          [51, 154, '가정법'],
+          ['Chapter Exercises 11', 157]
+        ] },
+        { title: 'it/특수 구문', rows: [
+          [52, 162, 'it Ⅰ'],
+          [53, 164, 'it Ⅱ'],
+          [54, 166, '도치구문'],
+          [55, 168, '생략/공통구문'],
+          [56, 170, '삽입/동격구문'],
+          ['Chapter Exercises 12', 172]
+        ] }
+      ] }
+    ],
+    appendixPage: 173
+  },
+  {
+    id: 'basic', title: '천일문 기본', count: 101,
+    preface: [
+      ['권두부록 1', 12, '구문 학습에 관한 궁금증 Q&A'],
+      ['권두부록 2', 14, '문장 독해 및 끊어 읽기를 위한 기초 지식']
+    ],
+    parts: [
+      { title: '문장의 구성', chapters: [
+        { title: '동사와 문장의 기본 구조', rows: [
+          [1, 24, 'SV'],
+          [2, 25, 'SVA'],
+          ['Further Study', 25, '부사 역할을 하는 명사'],
+          [3, 26, 'SVC'],
+          ['Further Study', 27, '명사를 뒤에서 수식하는 형용사(구)'],
+          [4, 28, 'SVO/SVOA'],
+          [5, 29, 'SVOO'],
+          [6, 30, 'SVOC'],
+          [7, 31, '주의해야 할 동사와 문형']
+        ] },
+        { title: '주어의 이해', rows: [
+          [8, 36, '명사구 주어'],
+          [9, 37, '명사절 주어 Ⅰ'],
+          [10, 38, '명사절 주어 Ⅱ'],
+          [11, 39, '가주어 it'],
+          [12, 40, 'to부정사의 의미상의 주어'],
+          [13, 41, '동명사의 의미상의 주어'],
+          ['Further Study', 41, '의미상의 주어를 별도로 나타내지 않는 경우'],
+          [14, 42, 'it을 주어로 하는 구문']
+        ] },
+        { title: '목적어의 이해', rows: [
+          [15, 46, 'to부정사/동명사 목적어 Ⅰ'],
+          [16, 48, 'to부정사/동명사 목적어 Ⅱ'],
+          [17, 50, '명사절 목적어'],
+          [18, 52, '재귀대명사 목적어'],
+          [19, 54, '전치사의 목적어'],
+          ['Further Study', 55, '주의해야 할 전치사의 목적어'],
+          [20, 56, '가목적어 it']
+        ] },
+        { title: '보어의 이해', rows: [
+          [21, 60, '다양한 주격보어'],
+          [22, 62, 'to부정사 목적격보어'],
+          ['Further Study', 63, '목적어와 목적격보어 to-v/v/v-ing'],
+          [23, 64, '원형부정사(v) 목적격보어'],
+          [24, 65, '현재분사(v-ing) 목적격보어'],
+          [25, 66, '과거분사(p.p.) 목적격보어'],
+          [26, 67, 'have+목적어+p.p.']
+        ] }
+      ] },
+      { title: '서술어의 이해', chapters: [
+        { title: '동사의 시제', rows: [
+          [27, 72, '현재시제의 다양한 의미'],
+          [28, 73, '미래를 나타내는 표현'],
+          [29, 74, '현재완료형/현재완료 진행형'],
+          ['Further Study', 75, '현재완료의 이해'],
+          [30, 76, '과거완료형/미래완료형'],
+          [31, 78, 'to부정사/동명사의 완료형']
+        ] },
+        { title: '동사에 의미를 더하는 조동사', rows: [
+          [32, 82, '능력(Ability)/허가(Permission)'],
+          [33, 83, '충고(Advisability)/의무(Necessity)'],
+          [34, 84, '현재나 미래에 대한 가능성/추측'],
+          ['Further Study', 85, 'should와 ought to'],
+          [35, 86, '과거에 대한 가능성/추측/후회'],
+          [36, 88, 'should의 특별한 쓰임'],
+          [37, 89, '자주 보이는 조동사 표현']
+        ] },
+        { title: '동사의 태', rows: [
+          [38, 94, '3문형/4문형의 수동태'],
+          [39, 95, '5문형의 수동태'],
+          ['Further Study', 96, '수동태의 관용적 표현'],
+          [40, 97, '조동사/시제와 결합된 수동태'],
+          [41, 98, '형태에 유의해야 할 수동태'],
+          [42, 99, '명령문/의문문 수동태'],
+          [43, 100, 'to부정사/동명사의 수동형']
+        ] },
+        { title: '가정법', rows: [
+          [44, 104, 'if+가정법 과거'],
+          [45, 105, 'if+should/were to'],
+          [46, 106, 'if+가정법 과거완료/혼합가정법'],
+          [47, 107, 'if 생략 도치구문'],
+          [48, 108, 'S+wish+가정법'],
+          [49, 109, 'as if+가정법'],
+          [50, 110, '가정법을 이끄는 표현']
+        ] }
+      ] },
+      { title: '수식어구의 이해: 준동사 중심', chapters: [
+        { title: '수식어구: to부정사, 분사', rows: [
+          [51, 116, 'to부정사의 형용사적 수식'],
+          [52, 118, '분사(v-ing/p.p.)의 형용사적 수식'],
+          [53, 120, '감정 분사(v-ing/p.p.)의 형용사적 수식'],
+          [54, 121, 'to부정사의 부사적 수식 Ⅰ'],
+          [55, 122, 'to부정사의 부사적 수식 Ⅱ'],
+          [56, 124, 'to부정사가 만드는 주요 구문']
+        ] },
+        { title: '분사구문', rows: [
+          [57, 128, '분사구문의 의미'],
+          [58, 130, '주의해야 할 분사구문의 형태'],
+          [59, 132, '주의해야 할 분사구문의 의미상의 주어']
+        ] }
+      ] },
+      { title: '문장의 확장', chapters: [
+        { title: '등위절과 병렬구조', rows: [
+          [60, 138, '등위접속사 and/but/or/for/nor/yet'],
+          [61, 140, '병렬구조'],
+          [62, 142, 'both A and B 등'],
+          [63, 144, 'one/another/the other가 만드는 표현'],
+          ['Further Study', 145, '콤마(,)/콜론(:)/대시(—)/소괄호( )/세미콜론(;)']
+        ] },
+        { title: '관계사절', rows: [
+          [64, 150, '주격/소유격 관계대명사'],
+          [65, 151, '목적격 관계대명사'],
+          [66, 152, '관계부사'],
+          ['Further Study', 153, '관계대명사/관계부사의 구분'],
+          [67, 154, '관계사의 생략'],
+          [68, 155, '선행사와 떨어진 관계사절'],
+          [69, 156, '명사절을 이끄는 관계대명사 what'],
+          [70, 157, '명사절을 이끄는 복합관계대명사'],
+          [71, 158, '선행사를 보충 설명하는 관계사절 Ⅰ'],
+          [72, 160, '선행사를 보충 설명하는 관계사절 Ⅱ'],
+          ['Further Study', 160, '보충 설명하는 관계사절의 이해']
+        ] },
+        { title: '부사절', rows: [
+          [73, 164, '시간을 나타내는 부사절 Ⅰ'],
+          [74, 165, '시간을 나타내는 부사절 Ⅱ'],
+          [75, 166, '이유/원인을 나타내는 부사절'],
+          [76, 167, '조건을 나타내는 부사절'],
+          [77, 168, '양보/대조를 나타내는 부사절 Ⅰ'],
+          ['Further Study', 169, 'even though vs. even if'],
+          [78, 169, '양보/대조를 나타내는 부사절 Ⅱ'],
+          [79, 170, '목적/결과를 나타내는 부사절'],
+          [80, 172, '양태를 나타내는 부사절'],
+          ['Further Study', 173, 'as의 다양한 의미와 접속사로 쓰이는 〈전치사+명사+that〉']
+        ] }
+      ] },
+      { title: '주요 구문', chapters: [
+        { title: '전명구를 동반하는 동사구문', rows: [
+          [81, 178, '동사 A from B'],
+          [82, 179, '동사 A for B'],
+          [83, 180, '동사 A as B'],
+          [84, 180, '동사 A of B'],
+          [85, 182, '동사 A to B'],
+          [86, 183, '동사 A with B']
+        ] },
+        { title: '비교구문', rows: [
+          [87, 186, '원급 구문 Ⅰ'],
+          [88, 188, '원급 구문 Ⅱ'],
+          [89, 190, '비교급 구문 Ⅰ'],
+          [90, 191, '비교급 구문 Ⅱ'],
+          [91, 192, '혼동하기 쉬운 비교급 구문 Ⅰ'],
+          [92, 193, '혼동하기 쉬운 비교급 구문 Ⅱ'],
+          [93, 194, '최상급 구문'],
+          ['Further Study', 196, '원급/비교급/최상급이 쓰인 관용적 표현']
+        ] },
+        { title: '특수구문', rows: [
+          [94, 200, '도치구문'],
+          [95, 202, '강조구문'],
+          [96, 204, '생략구문'],
+          [97, 205, '공통구문'],
+          [98, 206, '삽입구문'],
+          [99, 208, '동격구문'],
+          [100, 209, '부정구문'],
+          ['Further Study', 210, '부정을 뜻하는 어구'],
+          [101, 211, '주어를 부사로 해석해야 하는 구문']
+        ] }
+      ] }
+    ],
+    appendixPage: 212
+  }
 ]
 
 function canAccessSyntax(){
@@ -1101,8 +1374,82 @@ function syncSyntaxVisibility(){
   }
 }
 
-function syntaxUnitNumber(level, unit){
-  return String(unit).padStart(String(level.count).length, '0')
+function courseElement(tag, className, text){
+  const element = document.createElement(tag)
+  if(className) element.className = className
+  if(text) element.textContent = text
+  return element
+}
+
+function createCourseChapter(kicker, title, count, heading = 'h3'){
+  const card = courseElement('section', 'grammar-chapter-card')
+  const head = courseElement('div', 'grammar-chapter-head')
+  const copy = courseElement('div', 'grammar-chapter-copy')
+  copy.append(courseElement('div', 'grammar-chapter-kicker', kicker), courseElement(heading, '', title))
+  head.append(copy, courseElement('span', 'grammar-chapter-count', count))
+  const unitList = courseElement('div', 'grammar-unit-list')
+  card.append(head, unitList)
+  return { card, unitList }
+}
+
+function syntaxUnitLabel(unit){
+  return 'UNIT ' + String(unit).padStart(2, '0')
+}
+
+function syntaxChapters(level){
+  return level.parts.flatMap((part, index) => part.chapters.map((chapter, i) => ({
+    ...chapter, partTitle: 'PART ' + (index + 1) + ' · ' + part.title, startsPart: i === 0
+  }))).map((chapter, index) => ({
+    ...chapter, label: 'CHAPTER ' + String(index + 1).padStart(2, '0')
+  }))
+}
+
+function syntaxReference([label, page, title]){
+  const note = courseElement('div', 'syntax-reference')
+  const copy = courseElement('span')
+  copy.append(courseElement('strong', '', label))
+  if(title) copy.append(' ' + title)
+  note.append(copy, courseElement('span', 'syntax-page', 'p. ' + page))
+  return note
+}
+
+function renderSyntaxContents(list, level){
+  const chapters = syntaxChapters(level)
+  setElementTextSafe('syntax-chapter-count', chapters.length + ' CHAPTERS')
+  const contents = document.createDocumentFragment()
+  if(level.preface){
+    const preface = courseElement('div', 'syntax-preface')
+    preface.append(...level.preface.map(syntaxReference))
+    contents.append(preface)
+  }
+  for(const chapter of chapters){
+    if(chapter.startsPart) contents.append(courseElement('h3', 'syntax-part', chapter.partTitle))
+    const count = chapter.rows.filter(([unit]) => Number.isInteger(unit)).length
+    const {card, unitList} = createCourseChapter(chapter.label, chapter.title, count + ' UNITS', 'h4')
+    for(const row of chapter.rows){
+      const [unit, page, title] = row
+      if(!Number.isInteger(unit)){
+        unitList.append(syntaxReference(row))
+        continue
+      }
+      const button = courseElement('button', 'grammar-unit-open')
+      button.type = 'button'
+      button.dataset.syntaxUnit = String(unit)
+      button.dataset.uiIconSkip = 'true'
+      button.setAttribute('aria-label', syntaxUnitLabel(unit) + ' ' + title + ' 영상 열기, 교재 ' + page + '쪽')
+      button.append(
+        courseElement('span', 'grammar-unit-index', syntaxUnitLabel(unit)),
+        courseElement('strong', 'grammar-unit-title', title),
+        courseElement('span', 'grammar-unit-media', 'p. ' + page)
+      )
+      const wrapper = courseElement('div', 'grammar-unit-row')
+      wrapper.append(button)
+      unitList.append(wrapper)
+    }
+    contents.append(card)
+  }
+  contents.append(syntaxReference(['권말부록', level.appendixPage, 'MUST-KNOW Terms & Concepts · 반드시 알아야 할 용어와 개념']))
+  list.replaceChildren(contents)
 }
 
 function openSyntaxPortal(levelId = portalState.syntaxLevelId, focusUnit){
@@ -1120,21 +1467,10 @@ function openSyntaxPortal(levelId = portalState.syntaxLevelId, focusUnit){
     tab.tabIndex = selected ? 0 : -1
     if(selected) list.setAttribute('aria-labelledby', tab.id)
   })
-  const units = document.createDocumentFragment()
-  for(let unit = 1; unit <= level.count; unit++){
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'syntax-unit'
-    button.dataset.syntaxUnit = String(unit)
-    button.dataset.uiIconSkip = 'true'
-    button.textContent = 'UNIT ' + syntaxUnitNumber(level, unit)
-    button.setAttribute('aria-label', level.title + ' ' + button.textContent + ' 재생')
-    units.appendChild(button)
-  }
-  list.replaceChildren(units)
+  renderSyntaxContents(list, level)
   if(inList) syncAppHistoryState('syntax-screen', true)
   else activatePortalScreen('syntax-screen')
-  const target = Number.isInteger(focusUnit) && list.children[focusUnit - 1]
+  const target = Number.isInteger(focusUnit) && list.querySelector('[data-syntax-unit="' + focusUnit + '"]')
   if(target){
     target.focus({ preventScroll: true })
     target.scrollIntoView({ block: 'center' })
@@ -1170,13 +1506,20 @@ async function openSyntaxUnit(levelId, unit){
   if(!ensurePortalScreenAccess('syntax-player-screen')) return
   const level = SYNTAX_LEVELS.find(item => item.id === levelId)
   if(!level || !Number.isInteger(unit) || unit < 1 || unit > level.count) return openSyntaxPortal(levelId)
-  const number = syntaxUnitNumber(level, unit)
+  const chapter = syntaxChapters(level).find(item => item.rows.some(([id]) => id === unit))
+  if(!chapter) return openSyntaxPortal(levelId)
+  const [,page,title] = chapter.rows.find(([id]) => id === unit)
+  // Storage retains its original three-digit basic course filenames.
+  const number = String(unit).padStart(level.id === 'basic' ? 3 : 2, '0')
   const inPlayer = getCurrentActiveScreenId() === 'syntax-player-screen'
   clearSyntaxPlayback()
   portalState.syntaxLevelId = level.id
   portalState.syntaxUnit = unit
-  setElementTextSafe('syntax-player-level', level.title)
-  setElementTextSafe('syntax-player-title', 'UNIT ' + number)
+  setElementTextSafe('syntax-player-level', level.title + ' · ' + chapter.partTitle)
+  setElementTextSafe('syntax-player-chapter', chapter.label + ' · ' + chapter.title)
+  setElementTextSafe('syntax-player-title', title)
+  setElementTextSafe('syntax-player-unit-number', syntaxUnitLabel(unit))
+  setElementTextSafe('syntax-player-page', '교재 ' + page + '쪽')
   document.getElementById('syntax-prev-btn').disabled = unit === 1
   document.getElementById('syntax-next-btn').disabled = unit === level.count
   if(inPlayer) syncAppHistoryState('syntax-player-screen', true)
@@ -2519,29 +2862,11 @@ function renderGrammarCourse(){
   accessibleChapters.forEach(function(accessEntry){
     const chapter = accessEntry.chapter
     const rows = playlistRows || accessEntry.units.map(unit => ({unit}))
-    const chapterCard = document.createElement('section')
-    chapterCard.className = 'grammar-chapter-card'
-
-    const chapterHead = document.createElement('div')
-    chapterHead.className = 'grammar-chapter-head'
-    const chapterCopy = document.createElement('div')
-    chapterCopy.className = 'grammar-chapter-copy'
-    const chapterKicker = document.createElement('div')
-    chapterKicker.className = 'grammar-chapter-kicker'
-    chapterKicker.textContent = level.playlist ? 'PLAYLIST' : (chapter.number === '00' ? 'BASICS' : 'CHAPTER ' + chapter.number)
-    const chapterTitle = document.createElement('h3')
-    chapterTitle.textContent = getGrammarChapterDisplayTitle(chapter)
-    const chapterCount = document.createElement('span')
-    chapterCount.className = 'grammar-chapter-count'
-    chapterCount.textContent = rows.length + (level.playlist ? ' 영상' : (rows.length === 1 ? ' UNIT' : ' UNITS'))
-    chapterCopy.appendChild(chapterKicker)
-    chapterCopy.appendChild(chapterTitle)
-    chapterHead.appendChild(chapterCopy)
-    chapterHead.appendChild(chapterCount)
-    chapterCard.appendChild(chapterHead)
-
-    const unitList = document.createElement('div')
-    unitList.className = 'grammar-unit-list'
+    const {card, unitList} = createCourseChapter(
+      level.playlist ? 'PLAYLIST' : (chapter.number === '00' ? 'BASICS' : 'CHAPTER ' + chapter.number),
+      getGrammarChapterDisplayTitle(chapter),
+      rows.length + (level.playlist ? ' 영상' : (rows.length === 1 ? ' UNIT' : ' UNITS'))
+    )
     rows.forEach(function({ unit, partIndex, position }){
       const isPlaylistRow = partIndex !== undefined
       const unitRow = document.createElement('div')
@@ -2593,8 +2918,7 @@ function renderGrammarCourse(){
       unitRow.appendChild(materialButton)
       unitList.appendChild(unitRow)
     })
-    chapterCard.appendChild(unitList)
-    list.appendChild(chapterCard)
+    list.appendChild(card)
   })
 }
 

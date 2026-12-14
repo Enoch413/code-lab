@@ -5637,32 +5637,62 @@ body.app-screen-study-cafe .app-chrome{
   border-bottom-color:#752d4b;
 }
 
-#syntax-course-list{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(92px,1fr));
-  gap:10px;
-}
-
-.syntax-unit{
-  min-height:56px;
-  scroll-margin-top:calc(var(--app-chrome-offset,84px) + 90px);
-  border:1px solid rgba(107,47,75,.18);
-  border-radius:16px;
-  background:var(--surface,#fff);
-  font:700 .9rem 'Lexend',sans-serif;
+.syntax-part{
+  margin:12px 4px 0;
+  font-size:1.1rem;
+  line-height:1.5;
+  word-break:keep-all;
   color:#612941;
-  cursor:pointer;
 }
 
-.syntax-unit:is(:hover,:active){
-  background:#f9e7ee;
-  border-color:#893858;
+#syntax-course-list .grammar-chapter-head{
+  background:linear-gradient(135deg,rgba(137,56,88,.08),rgba(255,255,255,.18));
 }
+
+#syntax-course-list :is(.grammar-chapter-kicker,.grammar-unit-index,.grammar-chapter-count){
+  color:#752d4b;
+}
+
+#syntax-course-list .grammar-unit-row{
+  grid-template-columns:minmax(0,1fr);
+}
+
+#syntax-course-list .grammar-unit-open{
+  grid-template-columns:auto minmax(0,1fr) auto;
+  scroll-margin-top:calc(var(--app-chrome-offset,84px) + 90px);
+}
+
+#syntax-course-list .grammar-unit-title,
+#syntax-player-title,
+.syntax-reference{
+  overflow-wrap:anywhere;
+}
+
+.syntax-reference{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  padding:10px 8px;
+  font-size:.8rem;
+  line-height:1.6;
+  color:#545653;
+}
+
+.syntax-reference strong{
+  margin-right:6px;
+  color:#465c56;
+}
+
+.syntax-page{white-space:nowrap}
+.syntax-preface .syntax-reference{padding-block:3px}
 
 #syntax-screen button:focus-visible{
   outline:3px solid #752d4b;
   outline-offset:2px;
 }
+
+#syntax-course-list button:focus-visible{outline-offset:-3px}
 
 .syntax-player-nav{
   display:grid;
@@ -5850,7 +5880,7 @@ body.app-screen-study-cafe .app-chrome{
   letter-spacing:.14em;
 }
 
-.grammar-chapter-head :is(h2,h3){
+.grammar-chapter-head :is(h2,h3,h4){
   margin-top:6px;
   font-size:1.03rem;
   line-height:1.35;
