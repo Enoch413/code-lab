@@ -1,20 +1,20 @@
 {
-  "sourceCommit": "799a66afca7ca81bfecbb1f3ca74d9604aa20f4b",
+  "sourceCommit": "1cddbfe296e9911d8ac451edaf8352b3861549f7",
   "rulesSha256": {
     "firestore.rules": "70e28878a4612215222ab506a759ff67f772e298346c422da591b72d708a8ad4",
-    "storage.rules": "51d0fc31f1652438660db9b660d1e64f1030ce9fe97ece836a8376437766ff1a"
+    "storage.rules": "6e3ece0777a67c48ef55424ed1a6da7977df729fcf4c7355a39a1f115fa11ba7"
   },
   "fileHashes": {
-    "index.html": "98994a7874f25abb9e72b97ccbda2da07c4acf88efd0f9fafe620f70c260fc19",
+    "index.html": "39d3315119841f1beddb71c915a78284717cc1b5f12bc88a12d8aa07070484fe",
     "ROTATION_PREP_MOBILE.html": "69d56d3ad5cd0ab2feafa2be15cae4d893bde5865571b7d9f5bab3a2b8b8e6ea",
-    "rotation_prep.css": "d760c83dbf88d45b96650ecbc3b066c26da2a95c00f0cdd9a49ed60abf7457ef",
+    "rotation_prep.css": "a4851103a5bcd93424f4170bdc6c0330fa98967a0d80ba62f7239c6c1bf298fa",
     "firebase-config.js": "8066b40a085acc7c7d5ba4ec0da743621ee9d70460c4fff244f7b0599d6dfde6",
     "rotation_prep_core.js": "3ee39e933183ecb17186a2d3942b42a6ce7ab574208154dbc64b9f0a87552ed3",
     "rotation_prep_bundle.js": "6a10019b0fa216f12746b4d2f256807a322cc7130a85fcaa4a7bbe0432540802",
     "rotation_prep_passages.js": "fd1c0ea52e393dd5e4f6225eda9153c638cefda958512e8dcb66ad27d149428c",
     "rotation_prep_ui.js": "d704cac3f3e73ad546b2d3d1a0b0dc7a49a0d6024f70bd8f7b49cd0800ae3966",
     "rotation_portal.js": "08aab11354ed2f66e23526d7e527063aa0e3baf3137d1d65c28a5393bc75b264",
-    "rotation_portal_enhancements.js": "afe53ddee363d7f9ad727f16e7503b816de3b344251650705af8d9768c9a318c",
+    "rotation_portal_enhancements.js": "d6026c441c943693cc24baa46a1936528e755721bb20613998499da62cb7aa98",
     "grammar_catalog.js": "f73963151cfb4f923e6862d36bb9599131f33056d5dc17810dfcffa362403ce6",
     "manifest.webmanifest": "35b4f0a048f6debe6d9ce8f927049e90c8c035850ad1e645d2b1b961663afd58",
     "service-worker.js": "f6b91d700cbe44d8b918548e341dd6368a6319d56281807816d914ceddfc3e1e",
