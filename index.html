@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./rotation_prep.css?v=grammar-high-school-01">
+<link rel="stylesheet" href="./rotation_prep.css?v=syntax-01">
 </head>
 <body>
 <a class="skip-link" href="#app-main">본문으로 건너뛰기</a>
@@ -47,6 +47,7 @@
     <button class="app-drawer-link" type="button" data-drawer-action="prep" id="drawer-prep-btn"><span>PREP</span><span>›</span></button>
     <button class="app-drawer-link" type="button" data-drawer-action="check" id="drawer-check-btn"><span>CHECK</span><span>›</span></button>
     <button class="app-drawer-link hidden" type="button" data-drawer-action="grammar-lab" id="drawer-grammar-lab-btn"><span>GRAMMAR</span><span>›</span></button>
+    <button class="app-drawer-link hidden" type="button" data-drawer-action="syntax" id="drawer-syntax-btn"><span>SYNTAX</span><span>›</span></button>
     <button class="app-drawer-link" type="button" data-drawer-action="level-test" id="drawer-level-test-btn"><span>레벨테스트</span><span>›</span></button>
     <button class="app-drawer-link hidden" type="button" data-drawer-action="admin" id="drawer-admin-btn"><span>ADMIN</span><span>›</span></button>
   </div>
@@ -136,6 +137,10 @@
       <div class="portal-kicker">문법</div>
       <div class="portal-title">GRAMMAR</div>
       <div class="portal-desc"></div>
+    </button>
+    <button class="portal-card portal-card-syntax hidden" type="button" id="portal-syntax-btn">
+      <div class="portal-kicker">구문</div>
+      <div class="portal-title">SYNTAX</div>
     </button>
     <a class="portal-card portal-card-level-test level-test-link hidden" id="portal-level-test-btn" href="https://ipsicode-level-tests.nimbler413.chatgpt.site/" target="_blank" rel="noopener noreferrer" aria-label="레벨테스트 (새 탭)">
       <div class="portal-kicker">레벨테스트</div>
@@ -289,6 +294,44 @@
       ></iframe>
     </div>
   </section>
+</div>
+
+<div class="screen" id="syntax-screen">
+  <div class="hd grammar-head"><h1>SYNTAX</h1><span class="sub">VIDEO COURSE</span></div>
+  <section class="grammar-course-hero" aria-labelledby="syntax-course-title">
+    <div class="grammar-course-kicker">CURRENT COURSE</div>
+    <h2 id="syntax-course-title"></h2>
+    <div class="grammar-course-stats"><span id="syntax-unit-count"></span></div>
+  </section>
+  <div class="grammar-level-tabs" role="tablist" aria-label="구문 레벨 선택">
+    <button class="grammar-level-tab" type="button" role="tab" id="syntax-tab-intro" data-syntax-level="intro" aria-controls="syntax-course-list" aria-selected="true" data-ui-icon-skip="true"><strong>입문</strong></button>
+    <button class="grammar-level-tab" type="button" role="tab" id="syntax-tab-basic" data-syntax-level="basic" aria-controls="syntax-course-list" aria-selected="false" tabindex="-1" data-ui-icon-skip="true"><strong>기본</strong></button>
+  </div>
+  <div id="syntax-course-list" role="tabpanel" aria-labelledby="syntax-tab-intro"></div>
+</div>
+
+<div class="screen" id="syntax-player-screen">
+  <div class="hd grammar-head"><h1>SYNTAX</h1><span class="sub">VIDEO COURSE</span></div>
+  <section class="grammar-player-summary">
+    <div class="grammar-player-level" id="syntax-player-level"></div>
+    <h2 id="syntax-player-title" tabindex="-1"></h2>
+  </section>
+  <div class="grammar-player-card">
+    <div class="grammar-video-stage" id="syntax-video-stage" data-state="idle">
+      <video class="grammar-video-player" id="syntax-video-player" controls controlslist="nodownload" playsinline preload="metadata" aria-labelledby="syntax-player-level syntax-player-title"></video>
+      <div class="grammar-video-status" id="syntax-video-status" data-state="idle" aria-live="polite">
+        <div class="grammar-video-spinner" aria-hidden="true"></div>
+        <strong id="syntax-video-message"></strong>
+        <span id="syntax-video-detail"></span>
+        <button class="btn btn-ghost btn-sm hidden" type="button" id="syntax-retry-btn">다시 시도</button>
+      </div>
+    </div>
+    <div class="syntax-player-nav">
+      <button class="btn btn-ghost" id="syntax-prev-btn" type="button" data-ui-icon-skip="true">이전 유닛</button>
+      <button class="btn btn-ghost" id="syntax-list-btn" type="button" data-ui-icon-skip="true">목록</button>
+      <button class="btn btn-ghost" id="syntax-next-btn" type="button" data-ui-icon-skip="true">다음 유닛</button>
+    </div>
+  </div>
 </div>
 
 <div class="screen" id="level-test-screen">
@@ -913,6 +956,6 @@
 <script src="./rotation_prep_ui.js?v=20261109-check-classes-01"></script>
 <script src="./rotation_portal.js?v=20261208-level-test-home-01"></script>
 <script src="./grammar_catalog.js?v=grammar-staff-preview-01"></script>
-<script src="./rotation_portal_enhancements.js?v=grammar-staff-preview-01"></script>
+<script src="./rotation_portal_enhancements.js?v=syntax-01"></script>
 </body>
 </html>

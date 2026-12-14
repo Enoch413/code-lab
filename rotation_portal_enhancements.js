@@ -42,6 +42,8 @@ const CHROME_SCREEN_TITLES = {
   'portal-screen': { title: 'CODE LAB', sub: '홈' },
   'grammar-screen': { title: 'GRAMMAR', sub: '레벨 선택' },
   'grammar-player-screen': { title: 'GRAMMAR', sub: '영상 학습' },
+  'syntax-screen': { title: 'SYNTAX', sub: '레벨 선택' },
+  'syntax-player-screen': { title: 'SYNTAX', sub: '영상 학습' },
   'level-test-screen': { title: 'LEVEL TEST', sub: '레벨테스트 선택' },
   'study-cafe-screen': { title: 'STUDY CAFE', sub: 'STUDY LAB 연결' },
   'account-screen': { title: 'CODE LAB', sub: '회원정보' },
@@ -62,6 +64,8 @@ const CHROME_BREADCRUMBS = {
   'portal-screen': ['CODE LAB', 'HOME'],
   'grammar-screen': ['CODE LAB', 'GRAMMAR'],
   'grammar-player-screen': ['CODE LAB', 'GRAMMAR', 'VIDEO'],
+  'syntax-screen': ['HOME', 'SYNTAX'],
+  'syntax-player-screen': ['HOME', 'SYNTAX', 'VIDEO'],
   'level-test-screen': ['CODE LAB', 'LEVEL TEST'],
   'study-cafe-screen': ['CODE LAB', 'STUDY CAFE'],
   'account-screen': ['CODE LAB', '회원정보'],
@@ -507,6 +511,18 @@ function bindPortalEnhancementEvents(){
 
   bindClick('portal-study-cafe-btn', openStudyCafePortal)
   bindClick('portal-grammar-lab-btn', openGrammarPortal)
+  bindClick('portal-syntax-btn', () => openSyntaxPortal())
+  document.querySelectorAll('[data-syntax-level]').forEach(function(tab){
+    tab.addEventListener('click', () => openSyntaxPortal(tab.dataset.syntaxLevel))
+  })
+  bindClick('syntax-course-list', function(event){
+    const item = event.target.closest('[data-syntax-unit]')
+    if(item) openSyntaxUnit(portalState.syntaxLevelId, Number(item.dataset.syntaxUnit))
+  })
+  bindClick('syntax-list-btn', () => openSyntaxPortal(portalState.syntaxLevelId, portalState.syntaxUnit))
+  bindClick('syntax-prev-btn', () => openSyntaxUnit(portalState.syntaxLevelId, portalState.syntaxUnit - 1))
+  bindClick('syntax-next-btn', () => openSyntaxUnit(portalState.syntaxLevelId, portalState.syntaxUnit + 1))
+  bindClick('syntax-retry-btn', () => openSyntaxUnit(portalState.syntaxLevelId, portalState.syntaxUnit))
   bindClick('grammar-back-btn', showPortalScreen)
   bindClick('grammar-player-back-btn', openGrammarPortal)
   bindClick('grammar-player-home-btn', showPortalScreen)
@@ -855,6 +871,7 @@ function isGrammarOnlyStudent(){
 }
 
 function canAccessPortalScreen(screenId){
+  if(screenId === 'syntax-screen' || screenId === 'syntax-player-screen') return canAccessSyntax()
   return !isGrammarOnlyStudent() || [
     'portal-screen', 'grammar-screen', 'grammar-player-screen',
     'account-screen', 'password-screen', 'auth-screen', 'boot-screen', 'pw-screen'
@@ -863,7 +880,8 @@ function canAccessPortalScreen(screenId){
 
 function ensurePortalScreenAccess(screenId){
   if(canAccessPortalScreen(screenId)) return true
-  showToast('초중등 반은 GRAMMAR만 이용할 수 있습니다.', 'var(--red)')
+  const syntax = screenId === 'syntax-screen' || screenId === 'syntax-player-screen'
+  showToast(syntax ? '현재 계정으로 SYNTAX를 이용할 수 없습니다.' : '초중등 반은 GRAMMAR만 이용할 수 있습니다.', 'var(--red)')
   showPortalScreen()
   return false
 }
@@ -1055,11 +1073,139 @@ function runDrawerAction(action){
   if(action === 'level-test') return openLevelTestPortal()
   if(action === 'study-cafe') return openStudyCafePortal()
   if(action === 'grammar-lab') return openGrammarPortal()
+  if(action === 'syntax') return openSyntaxPortal()
   if(action === 'admin') return openAdminPortal()
   if(action === 'account') return openAccountScreen()
   if(action === 'password') return openPasswordScreen(false)
   if(action === 'refresh') return refreshPortalData()
   if(action === 'logout') return logoutPortal()
+}
+
+const SYNTAX_LEVELS = [
+  { id: 'intro', title: '천일문 입문', count: 56 },
+  { id: 'basic', title: '천일문 기본', count: 101 }
+]
+
+function canAccessSyntax(){
+  return !!portalState.currentUser && isPortalAdmin() && !isPasswordResetRequired(portalState.currentProfile)
+}
+
+function syncSyntaxVisibility(){
+  const allowed = canAccessSyntax()
+  for(const id of ['portal-syntax-btn', 'drawer-syntax-btn']){
+    const button = document.getElementById(id)
+    if(!button) continue
+    button.classList.toggle('hidden', !allowed)
+    button.disabled = !allowed
+    button.setAttribute('aria-hidden', String(!allowed))
+  }
+}
+
+function syntaxUnitNumber(level, unit){
+  return String(unit).padStart(String(level.count).length, '0')
+}
+
+function openSyntaxPortal(levelId = portalState.syntaxLevelId, focusUnit){
+  if(!ensurePortalScreenAccess('syntax-screen')) return
+  const level = SYNTAX_LEVELS.find(item => item.id === levelId) || SYNTAX_LEVELS[0]
+  const list = document.getElementById('syntax-course-list')
+  const inList = getCurrentActiveScreenId() === 'syntax-screen'
+  portalState.syntaxLevelId = level.id
+  setElementTextSafe('syntax-course-title', level.title)
+  setElementTextSafe('syntax-unit-count', level.count + ' UNITS')
+  document.querySelectorAll('[data-syntax-level]').forEach(function(tab){
+    const selected = tab.dataset.syntaxLevel === level.id
+    tab.setAttribute('aria-selected', String(selected))
+    tab.classList.toggle('active', selected)
+    tab.tabIndex = selected ? 0 : -1
+    if(selected) list.setAttribute('aria-labelledby', tab.id)
+  })
+  const units = document.createDocumentFragment()
+  for(let unit = 1; unit <= level.count; unit++){
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'syntax-unit'
+    button.dataset.syntaxUnit = String(unit)
+    button.dataset.uiIconSkip = 'true'
+    button.textContent = 'UNIT ' + syntaxUnitNumber(level, unit)
+    button.setAttribute('aria-label', level.title + ' ' + button.textContent + ' 재생')
+    units.appendChild(button)
+  }
+  list.replaceChildren(units)
+  if(inList) syncAppHistoryState('syntax-screen', true)
+  else activatePortalScreen('syntax-screen')
+  const target = Number.isInteger(focusUnit) && list.children[focusUnit - 1]
+  if(target){
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'center' })
+  }else{
+    window.scrollTo(0, 0)
+    document.getElementById('syntax-tab-' + level.id).focus({ preventScroll: true })
+  }
+}
+
+function clearSyntaxPlayback(){
+  const playback = portalState.syntaxPlayback
+  if(!playback) return
+  portalState.syntaxPlayback = null
+  playback.controller.abort()
+  const player = document.getElementById('syntax-video-player')
+  player.onerror = null
+  player.pause()
+  player.removeAttribute('src')
+  player.load()
+  if(playback.url) URL.revokeObjectURL(playback.url)
+}
+
+function setSyntaxVideoStatus(state, message, detail){
+  document.getElementById('syntax-video-stage').dataset.state = state
+  document.getElementById('syntax-video-status').dataset.state = state
+  document.getElementById('syntax-retry-btn').classList.toggle('hidden', state !== 'error')
+  document.getElementById('syntax-video-player').inert = state !== 'ready'
+  setElementTextSafe('syntax-video-message', message)
+  setElementTextSafe('syntax-video-detail', detail)
+}
+
+async function openSyntaxUnit(levelId, unit){
+  if(!ensurePortalScreenAccess('syntax-player-screen')) return
+  const level = SYNTAX_LEVELS.find(item => item.id === levelId)
+  if(!level || !Number.isInteger(unit) || unit < 1 || unit > level.count) return openSyntaxPortal(levelId)
+  const number = syntaxUnitNumber(level, unit)
+  const inPlayer = getCurrentActiveScreenId() === 'syntax-player-screen'
+  clearSyntaxPlayback()
+  portalState.syntaxLevelId = level.id
+  portalState.syntaxUnit = unit
+  setElementTextSafe('syntax-player-level', level.title)
+  setElementTextSafe('syntax-player-title', 'UNIT ' + number)
+  document.getElementById('syntax-prev-btn').disabled = unit === 1
+  document.getElementById('syntax-next-btn').disabled = unit === level.count
+  if(inPlayer) syncAppHistoryState('syntax-player-screen', true)
+  else activatePortalScreen('syntax-player-screen')
+  window.scrollTo(0, 0)
+  document.getElementById('syntax-player-title').focus({ preventScroll: true })
+  const playback = { controller: new AbortController() }
+  portalState.syntaxPlayback = playback
+  const session = portalState.userSession
+  const user = portalState.currentUser
+  const current = () => portalState.syntaxPlayback === playback && user === portalState.currentUser &&
+    session === portalState.userSession && canAccessSyntax()
+  setSyntaxVideoStatus('loading', '영상을 불러오는 중입니다.')
+  try{
+    const path = 'videos/syntax/' + level.id + '-' + number + '.mp4'
+    const blob = await fetchPortalStorageBlob(path, 'video/mp4', playback.controller.signal, (bytes, total) => {
+      if(current()) setElementTextSafe('syntax-video-detail', total ? Math.round(bytes / total * 100) + '%' : formatGrammarBytes(bytes))
+    })
+    if(!current()) return
+    const player = document.getElementById('syntax-video-player')
+    playback.url = URL.createObjectURL(blob)
+    player.onerror = function(){
+      if(current() && player.error) setSyntaxVideoStatus('error', '영상을 재생할 수 없습니다.')
+    }
+    player.src = playback.url
+    setSyntaxVideoStatus('ready')
+  }catch(error){
+    if(current()) setSyntaxVideoStatus('error', '영상을 불러오지 못했습니다.', getGrammarVideoErrorMessage(error))
+  }
 }
 
 function getGrammarCatalog(){
@@ -3034,6 +3180,7 @@ function navigateAppChromeBreadcrumb(screenId, index, label){
     openGrammarPortal()
     return
   }
+  if(target === 'SYNTAX') return openSyntaxPortal(portalState.syntaxLevelId, portalState.syntaxUnit)
   if(target === 'LEVEL TEST'){
     openLevelTestPortal()
     return
@@ -3113,6 +3260,10 @@ function captureAppRoute(screenId){
   if(screenId === 'grammar-screen'){
     route.grammarLevelId = portalState.grammarLevelId || 'lv01'
   }
+  if(screenId === 'syntax-screen' || screenId === 'syntax-player-screen'){
+    route.syntaxLevelId = portalState.syntaxLevelId
+    if(screenId === 'syntax-player-screen') route.syntaxUnit = portalState.syntaxUnit
+  }
   if(screenId === 'grammar-player-screen'){
     route.grammarLevelId = portalState.grammarPlayer.levelId || portalState.grammarLevelId || 'lv01'
     route.grammarUnitId = portalState.grammarPlayer.unitId || ''
@@ -3150,6 +3301,17 @@ function restoreAppRoute(route){
   }
 
   if(route.screenId === 'portal-screen') return showPortalScreen()
+  if(route.screenId === 'syntax-screen' || route.screenId === 'syntax-player-screen'){
+    // Restore the route synchronously so a slow video cannot block the next navigation.
+    if(route.screenId === 'syntax-screen'){
+      const fromPlayer = getCurrentActiveScreenId() === 'syntax-player-screen' && route.syntaxLevelId === portalState.syntaxLevelId
+      openSyntaxPortal(route.syntaxLevelId, fromPlayer ? portalState.syntaxUnit : undefined)
+    }else{
+      openSyntaxUnit(route.syntaxLevelId, route.syntaxUnit)
+    }
+    if(portalState.isRestoringHistory) portalState.currentRouteKey = JSON.stringify(captureAppRoute(getCurrentActiveScreenId()))
+    return
+  }
   if(route.screenId === 'grammar-screen') return openGrammarPortal(route.grammarLevelId || 'lv01')
   if(route.screenId === 'grammar-player-screen'){
     if(route.grammarUnitId) return openGrammarUnit(route.grammarUnitId, { levelId: route.grammarLevelId, partIndex: route.grammarPartIndex })
@@ -3184,6 +3346,7 @@ function restoreFallbackRoute(defaultScreenId){
 
 window.onAppScreenActivated = function(screenId){
   if(!ensurePortalScreenAccess(screenId)) return
+  if(screenId !== 'syntax-player-screen') clearSyntaxPlayback()
   if(screenId !== 'grammar-player-screen' && portalState.grammarPlayer){
     clearGrammarVideoResources()
   }
@@ -6275,6 +6438,7 @@ function updatePortalUserCard(){
   if(accountAdminButton) accountAdminButton.classList.toggle('hidden', !isPortalAdmin())
   syncGrammarAccessVisibility()
   syncRegularPortalAccessVisibility()
+  syncSyntaxVisibility()
 }
 
 function setElementTextSafe(id, text){
@@ -12092,6 +12256,9 @@ loadPortalPrepBundleFromSources = async function(){
 }
 
 function resetPortalUserState(){
+  if(portalState.syntaxPlayback) clearSyntaxPlayback()
+  portalState.syntaxLevelId = 'intro'
+  portalState.syntaxUnit = null
   if(typeof window !== 'undefined' && typeof window.stopActivePrepVideoPlayback === 'function') window.stopActivePrepVideoPlayback()
   portalState.userSession = (portalState.userSession || 0) + 1
   portalState.currentPrepVideoProgressLoadedUserId = ''

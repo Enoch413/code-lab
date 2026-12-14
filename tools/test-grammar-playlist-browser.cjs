@@ -11,6 +11,100 @@ const origin = 'http://127.0.0.1:4177';
 const highSchool = 'lv-high-school';
 const sequenceHash = 'd91929dc67c3781be4c49dde4eb1cd25b01a73a3c3beb6f17bea1910012fbc45';
 
+async function testSyntax(page) {
+  await page.evaluate(() => {
+    portalState.currentProfile = { role: 'admin', adminScope: 'assigned', classIds: ['regular'] };
+    window.syntaxRequests = [];
+    fetchPortalStorageBlob = async path => {
+      window.syntaxRequests.push(path);
+      throw Object.assign(new Error('offline'), { status: 404 });
+    };
+    showPortalScreen();
+  });
+  const home = page.locator('#portal-syntax-btn');
+  const units = page.locator('[data-syntax-unit]');
+  const order = ['PREP','CHECK','GRAMMAR','SYNTAX','LEVEL TEST','ADMIN'];
+  assert.deepEqual(await page.locator('#portal-screen .portal-card:visible .portal-title').allTextContents(), order);
+  assert.deepEqual(await page.locator('#app-drawer [data-drawer-action]').evaluateAll(nodes =>
+    nodes.map(n => n.dataset.drawerAction).filter(s => ['prep','check','grammar-lab','syntax','level-test'].includes(s))
+  ), ['prep','check','grammar-lab','syntax','level-test']);
+  await home.click();
+  for (const [id, size] of [['intro',56], ['basic',101]]) {
+    if (id === 'basic') await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#syntax-tab-' + id).getAttribute('aria-selected'), 'true');
+    assert.deepEqual(await units.allTextContents(), Array.from({length:size}, (_, i) => 'UNIT ' + String(i+1).padStart(String(size).length,'0')));
+    assert.ok((await units.first().boundingBox()).height >= 44);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await units.last().click();
+  assert.equal(await page.locator('#syntax-next-btn').isDisabled(), true);
+  await page.locator('#syntax-retry-btn').click();
+  await page.locator('#syntax-prev-btn').click();
+  assert.deepEqual(await page.evaluate(() => syntaxRequests), ['videos/syntax/basic-101.mp4','videos/syntax/basic-101.mp4','videos/syntax/basic-100.mp4']);
+  await page.goBack();
+  await page.locator('#syntax-screen').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.syntaxUnit), '100');
+  await page.goForward();
+  await page.locator('#syntax-player-screen').waitFor({state:'visible'});
+  assert.equal(await page.locator('#syntax-player-title').innerText(), 'UNIT 100');
+  await page.goBack();
+  await units.nth(99).click();
+  assert.equal(await page.evaluate(() => history.state.appRoute.syntaxUnit), 100, 'Reopening the same unit must push a player route');
+  await page.locator('#syntax-list-btn').click();
+  await page.locator('#syntax-tab-intro').click();
+  await page.evaluate(() => {
+    fetchPortalStorageBlob = (path, type, signal) => new Promise(resolve => {
+      window.pendingVideo = { path, signal, resolve };
+    });
+  });
+  await units.first().click();
+  assert.ok(await page.locator('#syntax-prev-btn').isDisabled());
+  await page.goBack();
+  await units.first().waitFor({state:'visible'});
+  await page.goForward();
+  await page.locator('#syntax-player-screen').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(() => portalState.isRestoringHistory), false, 'Pending video must not hold history restoration');
+  await page.locator('#syntax-list-btn').click();
+  assert.equal(await page.evaluate(async () => {
+    const {path, signal, resolve} = pendingVideo;
+    resolve(new Blob(['late']));
+    await Promise.resolve();
+    return path === 'videos/syntax/intro-01.mp4' && signal.aborted && !document.querySelector('#syntax-video-player').src;
+  }), true);
+  await page.evaluate(() => {
+    fetchPortalStorageBlob = async path => { syntaxRequests.push(path); throw Error('unexpected request'); };
+    window.syntaxRequests = [];
+    openSyntaxUnit('basic', 102);
+    openSyntaxUnit('intro', 0);
+    openSyntaxUnit('other', 1);
+  });
+  for (const profile of [
+    {role:'student', classIds:['regular'], grammarAccessMode:'all'},
+    {role:'student', classIds:['regular'], grammarAccessMode:'none'},
+    {role:'student', classIds:['class-grammar-only','regular'], grammarAccessMode:'all'},
+    {role:'student', classIds:[]}, {role:'admin', classIds:['regular'], passwordResetRequired:true},
+    {role:'admin', loginDisabled:true}
+  ]) {
+    await page.evaluate(profile => {
+      portalState.currentProfile = profile;
+      showPortalScreen();
+      runDrawerAction('syntax');
+      restoreAppRoute({screenId:'syntax-player-screen', syntaxLevelId:'intro', syntaxUnit:1});
+    }, profile);
+    assert.equal(await home.isVisible(), false);
+    assert.ok(await page.locator('#drawer-syntax-btn').isDisabled());
+    assert.ok(await page.locator('#portal-screen').isVisible());
+  }
+  assert.deepEqual(await page.evaluate(() => syntaxRequests), []);
+  await page.evaluate(() => {
+    portalState.currentProfile = {role:'admin', adminScope:'all', classIds:[]};
+    showPortalScreen();
+  });
+  await page.locator('#app-menu-btn').click();
+  await page.locator('#drawer-syntax-btn').click();
+  assert.ok(await page.locator('#syntax-screen').isVisible());
+}
+
 async function testPlaylist(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
   const errors = [];
@@ -135,6 +229,7 @@ async function testPlaylist(browser, width) {
     });
     assert.equal(await starterTab.isVisible(), true, 'Turning off the flag restores the course');
     assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.00');
+    await testSyntax(page);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -148,5 +243,5 @@ async function testPlaylist(browser, width) {
   } finally {
     await browser.close();
   }
-  console.log('GRAMMAR playlist: student closure, teacher access, reversible settings, ordered parts and history passed on mobile and desktop.');
+  console.log('GRAMMAR playlist and SYNTAX: permissions, ordered videos, navigation and history passed on mobile and desktop.');
 })().catch(error => { console.error(error.stack); process.exitCode = 1; });

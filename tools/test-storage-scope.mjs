@@ -72,6 +72,7 @@ const profiles = {
   otherStudent: { role: 'student', classIds: ['b'] },
   peerStudent: { role: 'student', classIds: ['a'] },
   unassigned: { role: 'student', classIds: [] },
+  pendingReset: { role: 'admin', adminScope: 'assigned', classIds: ['a'], passwordResetRequired: true },
   grammarOnly: { role: 'student', classIds: ['class-grammar-only', 'a'], grammarAccessMode: 'all' },
   allGrammar: { role: 'student', classIds: ['a'], grammarAccessMode: 'all' },
   unitGrammar: { role: 'student', classIds: ['a'], grammarAccessMode: 'units', grammarObjectPaths: [grammar, material] },
@@ -157,6 +158,26 @@ for (const uid of [null, 'missingProfile', 'student', 'otherTeacher', 'disabledA
   await check('prep-delete-denied-' + (uid || 'anonymous'), await remove(prep, uid), 403)
 }
 await check('prep-wrong-mime', await upload('prep-videos/a/storage-regression/wrong.mp4', 'teacher', 'application/pdf'), 403)
+
+for (const file of ['intro-01', 'intro-56', 'basic-001', 'basic-099', 'basic-100', 'basic-101']) {
+  const name = 'videos/syntax/' + file + '.mp4'
+  await check('syntax-seed-' + file, await upload(name, 'owner', 'video/mp4'), 200)
+  for (const uid of ['full', 'teacher']) await check('syntax-read-' + uid + file, await read(name, uid), 200)
+}
+const syntax = 'videos/syntax/intro-01.mp4'
+for (const uid of [null, 'missingProfile', 'disabledAdmin', 'disabledStudent', 'pendingReset', 'unassigned', 'grammarOnly', 'student', 'allGrammar', 'unitGrammar']) {
+  await check('syntax-denied-' + uid, await read(syntax, uid), 403)
+}
+await check('syntax-range-student-denied', await read('videos/syntax/basic-101.mp4', 'student', undefined, { Range: 'bytes=0-3' }), 403)
+await check('syntax-range-teacher', await read('videos/syntax/basic-101.mp4', 'teacher', undefined, { Range: 'bytes=0-3' }), 206)
+for (const uid of ['student', 'teacher', 'full']) {
+  await check('syntax-list-' + uid, await list('videos/syntax/', uid), 403)
+  await check('syntax-overwrite-' + uid, await upload(syntax, uid, 'video/mp4', managerEmail), 403)
+  await check('syntax-delete-' + uid, await remove(syntax, uid), 403)
+}
+for (const file of ['intro-00.mp4','intro-57.mp4','basic-000.mp4','basic-102.mp4','basic-101.pdf','nested/intro-01.mp4']) {
+  await check('syntax-noncatalog-' + file, await read('videos/syntax/' + file, 'full'), 403)
+}
 
 for (const [name, kind] of [[grammar, 'video'], [material, 'material']]) {
   for (const uid of [null, 'missingProfile', 'student', 'otherUnit', 'disabledStudent', 'disabledUnit', 'disabledAdmin']) {

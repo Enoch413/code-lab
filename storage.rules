@@ -102,6 +102,12 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+    // Private, pre-staged course files. App clients cannot list or change them.
+    match /videos/syntax/{fileName} {
+      allow get: if fileName.matches('(intro-(0[1-9]|[1-4][0-9]|5[0-6])|basic-(00[1-9]|0[1-9][0-9]|10[01]))[.]mp4')
+        && isAdmin() && userDoc().data.get('passwordResetRequired', false) == false;
+    }
+
     match /videos/grammar/{fileName} {
       allow read: if canReadGrammarObject('videos/grammar/' + fileName);
 
