@@ -11,6 +11,81 @@ const origin = 'http://127.0.0.1:4177';
 const highSchool = 'lv-high-school';
 const sequenceHash = 'd91929dc67c3781be4c49dde4eb1cd25b01a73a3c3beb6f17bea1910012fbc45';
 
+async function testSyntaxCode(page) {
+  const ids = [
+    'GI2-C01-U01','GI2-C01-U02','GI3-C04-U04','GI3-C01-U01','GI3-C01-U02','GI2-C03-U01','GI3-C02-U01','GI3-C02-U02',
+    'GI2-C07-U01','GI3-C03-U01','GI3-C03-U02','GI3-C04-U01','GI2-C04-U02','GI2-C04-U03','GI3-C04-U03','GI3-C05-U01',
+    'GI3-C05-U02','GI3-C06-U01','GI3-C06-U02','GI3-C06-U03','GI3-C09-U01','GI3-C09-U03','GI3-C09-U02','GI3-C09-U04',
+    'GI1-C11-U03','GI3-C08-U02','GI2-C10-U01','GI3-C08-U01','GI3-C07-U01','GI3-C07-U02','GI3-C10-U01','GI3-C10-U02'
+  ];
+  const order = [[1],[2],[3],[4,5],[6,7],[8],[9],[10,11],[12],[13],[14],[15],[16,17],
+    [18],[19],[20],[21],[22],[23],[24],[25],[26],[27,28],[29,30],[31,32]];
+  const files = await page.evaluate(ids => ids.map(id =>
+    getGrammarUnitContext(id).unit.videos.map(name => 'videos/grammar/' + name)
+  ), ids);
+  assert.equal(new Set(files.flat()).size, 50);
+  await page.locator('#syntax-tab-basic').focus();
+  await page.keyboard.press('ArrowRight');
+  const list = page.locator('#syntax-course-list');
+  assert.equal(await list.getAttribute('aria-labelledby'), 'syntax-tab-code');
+  assert.equal(await page.locator('#syntax-course-title').innerText(), 'SYNTAX CODE');
+  const rows = list.locator('[data-syntax-unit]');
+  assert.equal(await rows.count(), 25);
+  const labels = ['01','02','03~04','05','06','07','08','09','10~11','12','13','14','15~18',
+    '19~20','21','22','23~26','27~28','29','30','31','32~33','34','35','36'];
+  assert.deepEqual(await rows.locator('.grammar-unit-index').allTextContents(), labels.map(n => 'CODE ' + n));
+  assert.deepEqual(await rows.locator('.grammar-unit-media').allTextContents(), order.map(v =>
+    '영상 ' + v.map(i => String(i).padStart(2,'0')).join(' · ')
+  ));
+  assert.equal(await rows.nth(12).locator('.grammar-unit-title').innerText(),
+    '주어로 쓰이는 동명사 · 보어와 목적어로 쓰이는 동명사 · 전치사의 목적어로 쓰이는 동명사 · 동명사의 다양한 형태');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.evaluate(() => { syntaxRequests.length = 0; });
+  await rows.nth(2).click();
+  assert.equal(await page.locator('#syntax-player-unit-number').innerText(), 'CODE 03~04');
+  assert.equal(await page.locator('#syntax-player-title').innerText(), '사역동사와 지각동사 · 목적격보어로 쓰이는 to부정사');
+  await page.locator('#syntax-next-btn').click();
+  assert.equal(await page.locator('#syntax-player-title').innerText(), '완료시제');
+  const parts = page.locator('#syntax-code-parts button');
+  assert.equal(await parts.count(), 4);
+  await parts.last().click();
+  assert.equal(await page.locator('#syntax-player-page').innerText(), '영상 05 · Part 2');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('#syntax-retry-btn').click();
+  await page.goBack();
+  await list.waitFor({state:'visible'});
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.syntaxUnit), '5');
+  await page.goForward();
+  await page.locator('#syntax-player-screen').waitFor({state:'visible'});
+  assert.deepEqual(await page.evaluate(() => syntaxRequests), [files[2][0], files[3][0], ...Array(3).fill(files[4][1])]);
+  const result = await page.evaluate(async () => {
+    const requests = [];
+    for(const row of document.querySelectorAll('[data-syntax-unit]')){
+      const unit = Number(row.dataset.syntaxUnit);
+      syntaxRequests.length = 0;
+      await openSyntaxUnit('code', unit);
+      if(document.getElementById('syntax-player-title').textContent !== row.querySelector('.grammar-unit-title').textContent) throw Error('Wrong CODE title');
+      if(document.getElementById('syntax-player-unit-number').textContent !== row.querySelector('.grammar-unit-index').textContent) throw Error('Wrong CODE number');
+      const count = document.querySelectorAll('#syntax-code-parts button').length;
+      for(let p = 1; p < count; p++) await openSyntaxUnit('code', unit, p);
+      requests.push([...syntaxRequests]);
+    }
+    syntaxRequests.length = 0;
+    await openSyntaxUnit('code', 1);
+    for(const step of [1,-1]){
+      const button = document.getElementById(step === 1 ? 'syntax-next-btn' : 'syntax-prev-btn');
+      for(let i = 0; !button.disabled && i < 55; i++) await moveSyntaxVideo(step);
+      if(!button.disabled) throw Error('Playlist boundary');
+    }
+    return {requests, traversal:[...syntaxRequests]};
+  });
+  assert.deepEqual(result.requests, order.map(nums => nums.flatMap(n => files[n-1])));
+  assert.deepEqual(result.traversal, [...files.flat(), ...files.flat().reverse().slice(1)]);
+  await page.locator('#syntax-list-btn').click();
+  await page.locator('#syntax-tab-basic').click();
+  await page.evaluate(() => { syntaxRequests.length = 0; });
+}
+
 async function testSyntax(page) {
   await page.evaluate(() => {
     portalState.currentProfile = { role: 'admin', adminScope: 'assigned', classIds: ['regular'] };
@@ -56,6 +131,7 @@ async function testSyntax(page) {
     assert.ok((await units.first().boundingBox()).height >= 44);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
+  await testSyntaxCode(page);
   await units.last().click();
   assert.equal(await page.locator('#syntax-player-title').innerText(), '주어를 부사로 해석해야 하는 구문');
   assert.equal(await page.locator('#syntax-player-chapter').innerText(), 'CHAPTER 16 · 특수구문');
@@ -98,6 +174,10 @@ async function testSyntax(page) {
   await page.evaluate(() => {
     fetchPortalStorageBlob = async path => { syntaxRequests.push(path); throw Error('unexpected request'); };
     window.syntaxRequests = [];
+    openSyntaxUnit('code', 4);
+    openSyntaxUnit('code', 37);
+    openSyntaxUnit('code', 5, -1);
+    openSyntaxUnit('code', 5, 4);
     openSyntaxUnit('basic', 102);
     openSyntaxUnit('intro', 0);
     openSyntaxUnit('other', 1);
@@ -113,6 +193,8 @@ async function testSyntax(page) {
       portalState.currentProfile = profile;
       showPortalScreen();
       runDrawerAction('syntax');
+      openSyntaxUnit('code', 1);
+      restoreAppRoute({screenId:'syntax-player-screen', syntaxLevelId:'code', syntaxUnit:5, syntaxPartIndex:1});
       restoreAppRoute({screenId:'syntax-player-screen', syntaxLevelId:'intro', syntaxUnit:1});
     }, profile);
     assert.equal(await home.isVisible(), false);
@@ -128,7 +210,7 @@ async function testSyntax(page) {
   await page.locator('#drawer-syntax-btn').click();
   assert.ok(await page.locator('#syntax-screen').isVisible());
   const paths = await page.evaluate(async () => {
-    for(const level of SYNTAX_LEVELS){
+    for(const level of SYNTAX_LEVELS.filter(item => !item.codes)){
       openSyntaxPortal(level.id);
       const buttons = Array.from(document.querySelectorAll('[data-syntax-unit]'));
       for(const button of buttons){

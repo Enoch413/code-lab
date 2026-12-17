@@ -5694,6 +5694,48 @@ body.app-screen-study-cafe .app-chrome{
 
 #syntax-course-list button:focus-visible{outline-offset:-3px}
 
+#syntax-screen .grammar-level-tabs{
+  grid-template-columns:1fr 1fr minmax(116px,1.4fr);
+}
+
+#syntax-code-parts{
+  margin-top:16px;
+  grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+}
+
+#syntax-code-parts .grammar-part-button{
+  align-items:center;
+  color:#752d4b;
+  background:#faf1f4;
+}
+
+#syntax-code-parts .grammar-part-button.active{
+  color:#fff;
+  background:#752d4b;
+}
+
+#syntax-code-parts .grammar-part-button:focus-visible{
+  outline:3px solid #752d4b;
+}
+
+#syntax-course-list .syntax-code-open{
+  grid-template-columns:96px minmax(0,1fr) auto;
+}
+
+.syntax-code-open .grammar-unit-index{
+  white-space:nowrap;
+}
+
+@media(max-width:480px){
+  #syntax-course-list .syntax-code-open{
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  .syntax-code-open .grammar-unit-title{
+    grid-column:1 / -1;
+    grid-row:2;
+  }
+}
+
 .syntax-player-nav{
   display:grid;
   grid-template-columns:1fr auto 1fr;

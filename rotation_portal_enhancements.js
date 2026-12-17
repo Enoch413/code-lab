@@ -520,9 +520,9 @@ function bindPortalEnhancementEvents(){
     if(item) openSyntaxUnit(portalState.syntaxLevelId, Number(item.dataset.syntaxUnit))
   })
   bindClick('syntax-list-btn', () => openSyntaxPortal(portalState.syntaxLevelId, portalState.syntaxUnit))
-  bindClick('syntax-prev-btn', () => openSyntaxUnit(portalState.syntaxLevelId, portalState.syntaxUnit - 1))
-  bindClick('syntax-next-btn', () => openSyntaxUnit(portalState.syntaxLevelId, portalState.syntaxUnit + 1))
-  bindClick('syntax-retry-btn', () => openSyntaxUnit(portalState.syntaxLevelId, portalState.syntaxUnit))
+  bindClick('syntax-prev-btn', () => moveSyntaxVideo(-1))
+  bindClick('syntax-next-btn', () => moveSyntaxVideo(1))
+  bindClick('syntax-retry-btn', () => openSyntaxUnit(portalState.syntaxLevelId, portalState.syntaxUnit, portalState.syntaxPartIndex))
   bindClick('grammar-back-btn', showPortalScreen)
   bindClick('grammar-player-back-btn', openGrammarPortal)
   bindClick('grammar-player-home-btn', showPortalScreen)
@@ -1082,6 +1082,47 @@ function runDrawerAction(action){
 }
 
 // [unit number or book-only label, page, title]. Only numeric entries map to videos.
+// PDF 수강 순서. 공통 목차는 제목만 나누고 영상 순번과 파트는 공유한다.
+const SYNTAX_CODE_GROUPS = [
+  { titles: ['2형식 S + V + C'], ids: ['GI2-C01-U01'] },
+  { titles: ['5형식 S + V + O + OC'], ids: ['GI2-C01-U02'] },
+  { titles: ['사역동사와 지각동사', '목적격보어로 쓰이는 to부정사'], ids: ['GI3-C04-U04'] },
+  { titles: ['완료시제'], ids: ['GI3-C01-U01', 'GI3-C01-U02'] },
+  { titles: ['조동사'], ids: ['GI2-C03-U01', 'GI3-C02-U01'] },
+  { titles: ['조동사 + have p.p.'], ids: ['GI3-C02-U02'] },
+  { titles: ['수동태'], ids: ['GI2-C07-U01'] },
+  { titles: ['복잡한 수동태'], ids: ['GI3-C03-U01', 'GI3-C03-U02'] },
+  { titles: ['to부정사의 명사적 용법', '가주어·가목적어 it'], ids: ['GI3-C04-U01'] },
+  { titles: ['to부정사의 형용사적 용법'], ids: ['GI2-C04-U02'] },
+  { titles: ['to부정사의 부사적 용법'], ids: ['GI2-C04-U03'] },
+  { titles: ['to부정사의 의미상 주어·시제·태'], ids: ['GI3-C04-U03'] },
+  { titles: ['주어로 쓰이는 동명사', '보어와 목적어로 쓰이는 동명사', '전치사의 목적어로 쓰이는 동명사', '동명사의 다양한 형태'], ids: ['GI3-C05-U01', 'GI3-C05-U02'] },
+  { titles: ['현재분사', '과거분사'], ids: ['GI3-C06-U01'] },
+  { titles: ['분사구문과 현재분사'], ids: ['GI3-C06-U02'] },
+  { titles: ['분사구문과 과거분사'], ids: ['GI3-C06-U03'] },
+  { titles: ['주격 관계대명사', '목적격 관계대명사', '소유격 관계대명사', '관계대명사 what'], ids: ['GI3-C09-U01'] },
+  { titles: ['목적격 관계대명사 생략', '전치사 + 관계대명사'], ids: ['GI3-C09-U03'] },
+  { titles: ['관계부사'], ids: ['GI3-C09-U02'] },
+  { titles: ['복합관계사'], ids: ['GI3-C09-U04'] },
+  { titles: ['명사절을 이끄는 that'], ids: ['GI1-C11-U03'] },
+  { titles: ['명사절을 이끄는 if와 whether', '의문사로 시작하는 명사절'], ids: ['GI3-C08-U02'] },
+  { titles: ['부사절 접속사'], ids: ['GI2-C10-U01', 'GI3-C08-U01'] },
+  { titles: ['비교구문'], ids: ['GI3-C07-U01', 'GI3-C07-U02'] },
+  { titles: ['가정법'], ids: ['GI3-C10-U01', 'GI3-C10-U02'] }
+]
+
+function syntaxCodeLevel(){
+  let count = 0
+  let sequence = 1
+  const codes = SYNTAX_CODE_GROUPS.map(({titles, ids}) => {
+    const first = count + 1
+    count += titles.length
+    const videos = ids.map(id => ({ id, number: String(sequence++).padStart(2, '0') }))
+    return { first, last: count, title: titles.join(' · '), videos }
+  })
+  return { id: 'code', title: 'SYNTAX CODE', codes, count, videoCount: sequence - 1 }
+}
+
 const SYNTAX_LEVELS = [
   {
     id: 'intro', title: '천일문 입문', count: 56,
@@ -1356,7 +1397,8 @@ const SYNTAX_LEVELS = [
       ] }
     ],
     appendixPage: 212
-  }
+  },
+  syntaxCodeLevel()
 ]
 
 function canAccessSyntax(){
@@ -1413,7 +1455,40 @@ function syntaxReference([label, page, title]){
   return note
 }
 
+function syntaxCodeLabel(first, last = first){
+  const start = 'CODE ' + String(first).padStart(2, '0')
+  return first === last ? start : start + '~' + String(last).padStart(2, '0')
+}
+
+function renderSyntaxCodeContents(list, level){
+  setElementTextSafe('syntax-chapter-count', level.count + ' CODES')
+  setElementTextSafe('syntax-unit-count', 'GRAMMAR 영상 ' + level.videoCount + '개')
+  const contents = document.createDocumentFragment()
+  for(const start of [1, 19]){
+    const end = start + 17
+    const groups = level.codes.filter(code => code.first >= start && code.first <= end)
+    const {card, unitList} = createCourseChapter('본책 목차', syntaxCodeLabel(start, end), groups.length + '개 항목')
+    for(const {title, first, last, videos} of groups){
+      const button = courseElement('button', 'grammar-unit-open syntax-code-open')
+      button.type = 'button'
+      button.dataset.syntaxUnit = String(first)
+      button.dataset.uiIconSkip = 'true'
+      button.append(
+        courseElement('span', 'grammar-unit-index', syntaxCodeLabel(first, last)),
+        courseElement('strong', 'grammar-unit-title', title),
+        courseElement('span', 'grammar-unit-media', '영상 ' + videos.map(v => v.number).join(' · '))
+      )
+      const row = courseElement('div', 'grammar-unit-row')
+      row.append(button)
+      unitList.append(row)
+    }
+    contents.append(card)
+  }
+  list.replaceChildren(contents)
+}
+
 function renderSyntaxContents(list, level){
+  if(level.codes) return renderSyntaxCodeContents(list, level)
   const chapters = syntaxChapters(level)
   setElementTextSafe('syntax-chapter-count', chapters.length + ' CHAPTERS')
   const contents = document.createDocumentFragment()
@@ -1502,26 +1577,88 @@ function setSyntaxVideoStatus(state, message, detail){
   setElementTextSafe('syntax-video-detail', detail)
 }
 
-async function openSyntaxUnit(levelId, unit){
-  if(!ensurePortalScreenAccess('syntax-player-screen')) return
-  const level = SYNTAX_LEVELS.find(item => item.id === levelId)
-  if(!level || !Number.isInteger(unit) || unit < 1 || unit > level.count) return openSyntaxPortal(levelId)
+function syntaxLesson(level, unit){
+  if(!level || !Number.isInteger(unit) || unit < 1 || unit > level.count) return null
+  if(level.codes){
+    const index = level.codes.findIndex(item => item.first === unit)
+    const code = level.codes[index]
+    if(!code) return null
+    const parts = []
+    for(const {id, number} of code.videos){
+      const videos = getGrammarUnitContext(id)?.unit.videos
+      if(!videos?.length) return null
+      videos.forEach((fileName, i) => parts.push({
+        fileName, id, label: '영상 ' + number + (videos.length > 1 ? ' · Part ' + (i + 1) : '')
+      }))
+    }
+    return {
+      title: code.title, label: syntaxCodeLabel(code.first, code.last), parts,
+      previous: level.codes[index - 1]?.first, next: level.codes[index + 1]?.first
+    }
+  }
   const chapter = syntaxChapters(level).find(item => item.rows.some(([id]) => id === unit))
-  if(!chapter) return openSyntaxPortal(levelId)
+  if(!chapter) return null
   const [,page,title] = chapter.rows.find(([id]) => id === unit)
   // Storage retains its original three-digit basic course filenames.
   const number = String(unit).padStart(level.id === 'basic' ? 3 : 2, '0')
+  return {
+    chapter, title, label: syntaxUnitLabel(unit),
+    previous: unit - 1, next: unit < level.count ? unit + 1 : null,
+    parts: [{ path: 'videos/syntax/' + level.id + '-' + number + '.mp4', label: '교재 ' + page + '쪽' }]
+  }
+}
+
+function moveSyntaxVideo(direction){
+  const {syntaxLevelId: id, syntaxUnit: unit, syntaxPartIndex: index} = portalState
+  const level = SYNTAX_LEVELS.find(item => item.id === id)
+  const lesson = syntaxLesson(level, unit)
+  if(!lesson) return
+  if(lesson.parts[index + direction]) return openSyntaxUnit(id, unit, index + direction)
+  const target = direction > 0 ? lesson.next : lesson.previous
+  if(!target) return
+  const adjacent = syntaxLesson(level, target)
+  if(adjacent) return openSyntaxUnit(id, target, direction > 0 ? 0 : adjacent.parts.length - 1)
+}
+
+function renderSyntaxParts(level, unit, parts, index){
+  const list = document.getElementById('syntax-code-parts')
+  list.replaceChildren()
+  list.classList.toggle('hidden', parts.length <= 1)
+  if(parts.length <= 1) return
+  parts.forEach((part, i) => {
+    const button = courseElement('button', 'grammar-part-button')
+    button.type = 'button'
+    button.dataset.uiIconSkip = 'true'
+    button.classList.toggle('active', i === index)
+    button.setAttribute('aria-pressed', String(i === index))
+    button.append(courseElement('strong', '', part.label))
+    button.addEventListener('click', () => openSyntaxUnit(level.id, unit, i))
+    list.append(button)
+  })
+}
+
+async function openSyntaxUnit(levelId, unit, partIndex = 0){
+  if(!ensurePortalScreenAccess('syntax-player-screen')) return
+  const level = SYNTAX_LEVELS.find(item => item.id === levelId)
+  const lesson = syntaxLesson(level, unit)
+  if(!lesson || !Number.isInteger(partIndex) || !lesson.parts[partIndex]) return openSyntaxPortal(levelId)
+  const {chapter, parts} = lesson
+  const part = parts[partIndex]
   const inPlayer = getCurrentActiveScreenId() === 'syntax-player-screen'
   clearSyntaxPlayback()
   portalState.syntaxLevelId = level.id
   portalState.syntaxUnit = unit
-  setElementTextSafe('syntax-player-level', level.title + ' · ' + chapter.partTitle)
-  setElementTextSafe('syntax-player-chapter', chapter.label + ' · ' + chapter.title)
-  setElementTextSafe('syntax-player-title', title)
-  setElementTextSafe('syntax-player-unit-number', syntaxUnitLabel(unit))
-  setElementTextSafe('syntax-player-page', '교재 ' + page + '쪽')
-  document.getElementById('syntax-prev-btn').disabled = unit === 1
-  document.getElementById('syntax-next-btn').disabled = unit === level.count
+  portalState.syntaxPartIndex = partIndex
+  setElementTextSafe('syntax-player-level', chapter ? level.title + ' · ' + chapter.partTitle : level.title)
+  setElementTextSafe('syntax-player-chapter', chapter ? chapter.label + ' · ' + chapter.title : 'GRAMMAR · ' + part.id)
+  setElementTextSafe('syntax-player-title', lesson.title)
+  setElementTextSafe('syntax-player-unit-number', lesson.label)
+  setElementTextSafe('syntax-player-page', part.label)
+  renderSyntaxParts(level, unit, parts, partIndex)
+  setElementTextSafe('syntax-prev-btn', level.codes ? '이전 영상' : '이전 유닛')
+  setElementTextSafe('syntax-next-btn', level.codes ? '다음 영상' : '다음 유닛')
+  document.getElementById('syntax-prev-btn').disabled = partIndex === 0 && !lesson.previous
+  document.getElementById('syntax-next-btn').disabled = partIndex === parts.length - 1 && !lesson.next
   if(inPlayer) syncAppHistoryState('syntax-player-screen', true)
   else activatePortalScreen('syntax-player-screen')
   window.scrollTo(0, 0)
@@ -1534,7 +1671,7 @@ async function openSyntaxUnit(levelId, unit){
     session === portalState.userSession && canAccessSyntax()
   setSyntaxVideoStatus('loading', '영상을 불러오는 중입니다.')
   try{
-    const path = 'videos/syntax/' + level.id + '-' + number + '.mp4'
+    const path = part.path || getGrammarStorageObjectPath(part.fileName)
     const blob = await fetchPortalStorageBlob(path, 'video/mp4', playback.controller.signal, (bytes, total) => {
       if(current()) setElementTextSafe('syntax-video-detail', total ? Math.round(bytes / total * 100) + '%' : formatGrammarBytes(bytes))
     })
@@ -3586,7 +3723,10 @@ function captureAppRoute(screenId){
   }
   if(screenId === 'syntax-screen' || screenId === 'syntax-player-screen'){
     route.syntaxLevelId = portalState.syntaxLevelId
-    if(screenId === 'syntax-player-screen') route.syntaxUnit = portalState.syntaxUnit
+    if(screenId === 'syntax-player-screen'){
+      route.syntaxUnit = portalState.syntaxUnit
+      if(portalState.syntaxLevelId === 'code') route.syntaxPartIndex = portalState.syntaxPartIndex
+    }
   }
   if(screenId === 'grammar-player-screen'){
     route.grammarLevelId = portalState.grammarPlayer.levelId || portalState.grammarLevelId || 'lv01'
@@ -3631,7 +3771,7 @@ function restoreAppRoute(route){
       const fromPlayer = getCurrentActiveScreenId() === 'syntax-player-screen' && route.syntaxLevelId === portalState.syntaxLevelId
       openSyntaxPortal(route.syntaxLevelId, fromPlayer ? portalState.syntaxUnit : undefined)
     }else{
-      openSyntaxUnit(route.syntaxLevelId, route.syntaxUnit)
+      openSyntaxUnit(route.syntaxLevelId, route.syntaxUnit, route.syntaxPartIndex)
     }
     if(portalState.isRestoringHistory) portalState.currentRouteKey = JSON.stringify(captureAppRoute(getCurrentActiveScreenId()))
     return
@@ -12583,6 +12723,7 @@ function resetPortalUserState(){
   if(portalState.syntaxPlayback) clearSyntaxPlayback()
   portalState.syntaxLevelId = 'intro'
   portalState.syntaxUnit = null
+  portalState.syntaxPartIndex = 0
   if(typeof window !== 'undefined' && typeof window.stopActivePrepVideoPlayback === 'function') window.stopActivePrepVideoPlayback()
   portalState.userSession = (portalState.userSession || 0) + 1
   portalState.currentPrepVideoProgressLoadedUserId = ''

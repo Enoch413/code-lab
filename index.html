@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./rotation_prep.css?v=syntax-toc-01">
+<link rel="stylesheet" href="./rotation_prep.css?v=syntax-code-01">
 </head>
 <body>
 <a class="skip-link" href="#app-main">본문으로 건너뛰기</a>
@@ -309,6 +309,7 @@
   <div class="grammar-level-tabs" role="tablist" aria-label="구문 레벨 선택">
     <button class="grammar-level-tab" type="button" role="tab" id="syntax-tab-intro" data-syntax-level="intro" aria-controls="syntax-course-list" aria-selected="true" data-ui-icon-skip="true"><strong>입문</strong></button>
     <button class="grammar-level-tab" type="button" role="tab" id="syntax-tab-basic" data-syntax-level="basic" aria-controls="syntax-course-list" aria-selected="false" tabindex="-1" data-ui-icon-skip="true"><strong>기본</strong></button>
+    <button class="grammar-level-tab" type="button" role="tab" id="syntax-tab-code" data-syntax-level="code" aria-controls="syntax-course-list" aria-selected="false" tabindex="-1" data-ui-icon-skip="true"><strong>SYNTAX CODE</strong></button>
   </div>
   <div class="grammar-course-list" id="syntax-course-list" role="tabpanel" aria-labelledby="syntax-tab-intro"></div>
 </div>
@@ -334,6 +335,7 @@
         <button class="btn btn-ghost btn-sm hidden" type="button" id="syntax-retry-btn">다시 시도</button>
       </div>
     </div>
+    <div id="syntax-code-parts" class="grammar-part-list hidden" role="group" aria-label="이 목차의 영상 선택"></div>
     <div class="syntax-player-nav">
       <button class="btn btn-ghost" id="syntax-prev-btn" type="button" data-ui-icon-skip="true">이전 유닛</button>
       <button class="btn btn-ghost" id="syntax-list-btn" type="button" data-ui-icon-skip="true">목록</button>
@@ -964,6 +966,6 @@
 <script src="./rotation_prep_ui.js?v=20261109-check-classes-01"></script>
 <script src="./rotation_portal.js?v=20261208-level-test-home-01"></script>
 <script src="./grammar_catalog.js?v=grammar-staff-preview-01"></script>
-<script src="./rotation_portal_enhancements.js?v=syntax-toc-01"></script>
+<script src="./rotation_portal_enhancements.js?v=syntax-code-01"></script>
 </body>
 </html>
