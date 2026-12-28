@@ -471,7 +471,7 @@ window.GRAMMAR_CATALOG = [
   },
   {
     "id": "lv02",
-    "level": "LV.01",
+    "level": "FRAME CODE 1",
     "bookCode": "GI1",
     "bookLabel": "1",
     "bookTitle": "Grammar Inside 1",
@@ -928,7 +928,7 @@ window.GRAMMAR_CATALOG = [
   },
   {
     "id": "lv03",
-    "level": "LV.02",
+    "level": "FRAME CODE 2",
     "bookCode": "GI2",
     "bookLabel": "2",
     "bookTitle": "Grammar Inside 2",
@@ -1366,7 +1366,7 @@ window.GRAMMAR_CATALOG = [
   },
   {
     "id": "lv04",
-    "level": "LV.03",
+    "level": "FRAME CODE 3",
     "bookCode": "GI3",
     "bookLabel": "3",
     "bookTitle": "Grammar Inside 3",

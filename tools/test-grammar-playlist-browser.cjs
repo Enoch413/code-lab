@@ -280,13 +280,13 @@ async function testPlaylist(browser, width) {
     });
     await page.locator('#portal-grammar-lab-btn').click();
     const tabs = page.locator('#grammar-screen [role="tab"]');
-    assert.deepEqual(await tabs.allTextContents().then(values => values.map(value => value.trim())), ['LV.00', 'LV.01', 'LV.02', 'LV.03', 'LV.04']);
+    assert.deepEqual(await tabs.allTextContents().then(values => values.map(value => value.trim())), ['LV.00', 'FRAME CODE 1', 'FRAME CODE 2', 'FRAME CODE 3', 'LV.04']);
     const starterTab = page.locator('#grammar-tab-lv01');
     assert.equal(await starterTab.isVisible(), false);
     assert.equal(await starterTab.isDisabled(), true);
-    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.01');
+    assert.equal(await page.locator('#grammar-course-title').innerText(), 'FRAME CODE 1');
     await page.evaluate(() => restoreAppRoute({ screenId: 'grammar-player-screen', grammarLevelId: 'lv01', grammarUnitId: 'GIS-C00-U01', grammarPartIndex: 0 }));
-    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.01');
+    assert.equal(await page.locator('#grammar-course-title').innerText(), 'FRAME CODE 1');
     assert.equal(await page.evaluate(() => requestedGrammarPaths.length), 0, 'An old player route must not load a hidden course');
     const highSchoolTab = page.locator('#grammar-tab-lv-high-school');
     assert.equal(await highSchoolTab.isVisible(), false, 'Even students with all units cannot see LV.04');
@@ -344,7 +344,7 @@ async function testPlaylist(browser, width) {
       await openGrammarPortal('lv-high-school');
     });
     assert.equal(await highSchoolTab.isVisible(), false);
-    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.02', 'Students can still open an assigned unit at its original level');
+    assert.equal(await page.locator('#grammar-course-title').innerText(), 'FRAME CODE 2', 'Students can still open an assigned unit at its original level');
     await page.evaluate(async () => {
       portalState.currentProfile = { role: 'student', grammarAccessMode: 'units', grammarUnitIds: ['GI2-C00-U01'], grammarHighSchoolAccess: true, passwordResetRequired: true };
       portalState.grammarLevelId = '';
@@ -380,7 +380,7 @@ async function testPlaylist(browser, width) {
     await page.locator('#grammar-tab-lv03').waitFor({ state: 'visible' });
     await page.locator('#grammar-course-list [data-grammar-unit-id="GI2-C00-U01"]').click();
     await page.waitForFunction(() => requestedGrammarPaths.length === 4);
-    assert.equal(await page.locator('#grammar-player-level').innerText(), 'LV.02');
+    assert.equal(await page.locator('#grammar-player-level').innerText(), 'FRAME CODE 2');
     assert.equal(await page.locator('#grammar-part-list [data-grammar-part-index]').count(), 4);
     await page.evaluate(async () => {
       portalState.currentProfile.grammarUnitIds = ['GIS-C00-U01'];
