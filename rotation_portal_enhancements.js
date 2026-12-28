@@ -2943,8 +2943,9 @@ function hasStudentHighSchoolGrammarAccess(profile = portalState.currentProfile)
 
 function canOpenGrammarLevel(level){
   if(!level || level.hidden) return false
-  if(!level.staffOnly) return true
-  return isPortalAdmin() || (level.id === 'lv-high-school' && hasStudentHighSchoolGrammarAccess())
+  if(isPortalAdmin()) return true
+  if(hasStudentHighSchoolGrammarAccess()) return level.id === 'lv-high-school'
+  return !level.staffOnly
 }
 
 function getAccessibleGrammarLevels(){

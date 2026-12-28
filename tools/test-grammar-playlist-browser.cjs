@@ -357,7 +357,12 @@ async function testPlaylist(browser, width) {
       await openGrammarPortal();
     });
     assert.equal(await highSchoolTab.isVisible(), true, 'Student with grammarHighSchoolAccess sees LV.04');
+    assert.equal(await page.locator('#grammar-tab-lv02').isVisible(), false, 'LV.04 student must not see LV.01');
+    assert.equal(await page.locator('#grammar-tab-lv03').isVisible(), false, 'LV.04 student must not see LV.02');
+    assert.equal(await page.locator('#grammar-tab-lv04').isVisible(), false, 'LV.04 student must not see LV.03');
     assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.04 · 고등학생용', 'Student with grammarHighSchoolAccess defaults to LV.04');
+    await page.evaluate(async () => { await openGrammarPortal('lv03'); });
+    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.04 · 고등학생용', 'LV.04 student cannot switch to LV.02');
     assert.equal(await rows.count(), 1);
     await page.evaluate(async () => {
       portalState.currentProfile = { role: 'student', grammarAccessMode: 'units', grammarUnitIds: ['GI2-C00-U01'] };
