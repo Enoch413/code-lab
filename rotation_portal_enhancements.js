@@ -1401,8 +1401,34 @@ const SYNTAX_LEVELS = [
   syntaxCodeLevel()
 ]
 
+function getSyntaxCodeObjectPaths(){
+  const paths = []
+  SYNTAX_CODE_GROUPS.forEach(function(group){
+    ;(Array.isArray(group && group.ids) ? group.ids : []).forEach(function(unitId){
+      const videos = getGrammarUnitContext(unitId)?.unit.videos
+      ;(Array.isArray(videos) ? videos : []).forEach(function(fileName){
+        const objectPath = getGrammarStorageObjectPath(fileName)
+        if(objectPath && paths.indexOf(objectPath) < 0) paths.push(objectPath)
+      })
+    })
+  })
+  return paths
+}
+
+function hasStudentSyntaxCodeAccess(profile = portalState.currentProfile){
+  return !!profile && String(profile.role || 'student').trim().toLowerCase() === 'student' &&
+    !profile.loginDisabled && !isPasswordResetRequired(profile) && profile.syntaxCodeAccess === true
+}
+
 function canAccessSyntax(){
-  return !!portalState.currentUser && isPortalAdmin() && !isPasswordResetRequired(portalState.currentProfile)
+  return !!portalState.currentUser && !isPasswordResetRequired(portalState.currentProfile) &&
+    (isPortalAdmin() || hasStudentSyntaxCodeAccess())
+}
+
+function canAccessSyntaxLevel(levelId){
+  if(!canAccessSyntax()) return false
+  if(isPortalAdmin()) return true
+  return levelId === 'code'
 }
 
 function syncSyntaxVisibility(){
@@ -1529,14 +1555,20 @@ function renderSyntaxContents(list, level){
 
 function openSyntaxPortal(levelId = portalState.syntaxLevelId, focusUnit){
   if(!ensurePortalScreenAccess('syntax-screen')) return
-  const level = SYNTAX_LEVELS.find(item => item.id === levelId) || SYNTAX_LEVELS[0]
+  const level = SYNTAX_LEVELS.find(item => item.id === levelId && canAccessSyntaxLevel(item.id))
+    || SYNTAX_LEVELS.find(item => canAccessSyntaxLevel(item.id))
+  if(!level) return showPortalScreen()
   const list = document.getElementById('syntax-course-list')
   const inList = getCurrentActiveScreenId() === 'syntax-screen'
   portalState.syntaxLevelId = level.id
   setElementTextSafe('syntax-course-title', level.title)
   setElementTextSafe('syntax-unit-count', level.count + ' UNITS')
   document.querySelectorAll('[data-syntax-level]').forEach(function(tab){
-    const selected = tab.dataset.syntaxLevel === level.id
+    const allowed = canAccessSyntaxLevel(tab.dataset.syntaxLevel)
+    const selected = allowed && tab.dataset.syntaxLevel === level.id
+    tab.classList.toggle('hidden', !allowed)
+    tab.disabled = !allowed
+    tab.setAttribute('aria-hidden', String(!allowed))
     tab.setAttribute('aria-selected', String(selected))
     tab.classList.toggle('active', selected)
     tab.tabIndex = selected ? 0 : -1
@@ -1639,6 +1671,7 @@ function renderSyntaxParts(level, unit, parts, index){
 
 async function openSyntaxUnit(levelId, unit, partIndex = 0){
   if(!ensurePortalScreenAccess('syntax-player-screen')) return
+  if(!canAccessSyntaxLevel(levelId)) return openSyntaxPortal()
   const level = SYNTAX_LEVELS.find(item => item.id === levelId)
   const lesson = syntaxLesson(level, unit)
   if(!lesson || !Number.isInteger(partIndex) || !lesson.parts[partIndex]) return openSyntaxPortal(levelId)
@@ -1668,7 +1701,7 @@ async function openSyntaxUnit(levelId, unit, partIndex = 0){
   const session = portalState.userSession
   const user = portalState.currentUser
   const current = () => portalState.syntaxPlayback === playback && user === portalState.currentUser &&
-    session === portalState.userSession && canAccessSyntax()
+    session === portalState.userSession && canAccessSyntaxLevel(level.id)
   setSyntaxVideoStatus('loading', '영상을 불러오는 중입니다.')
   try{
     const path = part.path || getGrammarStorageObjectPath(part.fileName)
@@ -5805,8 +5838,9 @@ function renderAdminGrammarAccessStudent(){
     return
   }
 
-  const mode = getProfileGrammarAccessMode(student)
+  const rawMode = getProfileGrammarAccessMode(student)
   const unitIds = getProfileGrammarUnitIds(student)
+  const mode = (rawMode === 'units' && !unitIds.length && student.syntaxCodeAccess) ? 'none' : rawMode
   modeInputs.forEach(function(input){ input.checked = input.value === mode })
   portalState.grammarAccessAdmin.selectedUnitIds = unitIds
   renderAdminGrammarAccessUnitList(unitIds)
@@ -6051,11 +6085,16 @@ async function saveAdminGrammarAccess(){
     return
   }
 
+  const syntaxCodePaths = student.syntaxCodeAccess ? getSyntaxCodeObjectPaths() : []
+  const effectiveMode = mode === 'none' && syntaxCodePaths.length ? 'units' : mode
+  const objectPaths = effectiveMode === 'units'
+    ? normalizeGrammarObjectPaths(buildGrammarObjectPathsForUnitIds(unitIds).concat(syntaxCodePaths))
+    : []
   const updatedAt = new Date().toISOString()
   const payload = {
-    grammarAccessMode: mode,
+    grammarAccessMode: effectiveMode,
     grammarUnitIds: unitIds,
-    grammarObjectPaths: mode === 'units' ? buildGrammarObjectPathsForUnitIds(unitIds) : [],
+    grammarObjectPaths: objectPaths,
     grammarAccessUpdatedAt: updatedAt,
     grammarAccessUpdatedBy: getCurrentGrammarLoginId(),
     updatedAt: updatedAt
@@ -11400,6 +11439,7 @@ function normalizeUserProfile(source){
     grammarAccessMode: normalizeGrammarAccessMode(source && source.grammarAccessMode),
     grammarUnitIds: normalizeGrammarUnitIds(source && source.grammarUnitIds),
     grammarObjectPaths: normalizeGrammarObjectPaths(source && source.grammarObjectPaths),
+    syntaxCodeAccess: !!(source && source.syntaxCodeAccess),
     grammarAccessUpdatedAt: String(source && source.grammarAccessUpdatedAt || '').trim(),
     grammarAccessUpdatedBy: String(source && source.grammarAccessUpdatedBy || '').trim(),
     createdAt: String(source && source.createdAt || '').trim(),
@@ -11433,6 +11473,7 @@ function normalizeUserProfileLocal(source){
     grammarAccessMode: normalizeGrammarAccessMode(source && source.grammarAccessMode),
     grammarUnitIds: normalizeGrammarUnitIds(source && source.grammarUnitIds),
     grammarObjectPaths: normalizeGrammarObjectPaths(source && source.grammarObjectPaths),
+    syntaxCodeAccess: !!(source && source.syntaxCodeAccess),
     grammarAccessUpdatedAt: String(source && source.grammarAccessUpdatedAt || '').trim(),
     grammarAccessUpdatedBy: String(source && source.grammarAccessUpdatedBy || '').trim(),
     createdAt: String(source && source.createdAt || '').trim(),

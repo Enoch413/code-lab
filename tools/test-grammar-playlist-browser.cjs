@@ -186,6 +186,8 @@ async function testSyntax(page) {
     {role:'student', classIds:['regular'], grammarAccessMode:'all'},
     {role:'student', classIds:['regular'], grammarAccessMode:'none'},
     {role:'student', classIds:['class-grammar-only','regular'], grammarAccessMode:'all'},
+    {role:'student', classIds:['regular'], syntaxCodeAccess:true, passwordResetRequired:true},
+    {role:'student', classIds:['regular'], syntaxCodeAccess:true, loginDisabled:true},
     {role:'student', classIds:[]}, {role:'admin', classIds:['regular'], passwordResetRequired:true},
     {role:'admin', loginDisabled:true}
   ]) {
@@ -202,6 +204,30 @@ async function testSyntax(page) {
     assert.ok(await page.locator('#portal-screen').isVisible());
   }
   assert.deepEqual(await page.evaluate(() => syntaxRequests), []);
+  // Student granted SYNTAX CODE only: sees SYNTAX CODE without intro/basic or GRAMMAR portal.
+  await page.evaluate(() => {
+    portalState.currentProfile = {role:'student', classIds:['class-1-gangseo-a'], grammarAccessMode:'units', grammarUnitIds:[], syntaxCodeAccess:true};
+    portalState.syntaxLevelId = 'intro';
+    showPortalScreen();
+  });
+  assert.equal(await home.isVisible(), true, 'SYNTAX CODE student must see SYNTAX home card');
+  assert.equal(await page.locator('#portal-grammar-lab-btn').isVisible(), false, 'SYNTAX CODE only student must not see GRAMMAR portal');
+  await home.click();
+  assert.ok(await page.locator('#syntax-screen').isVisible());
+  assert.equal(await page.locator('#syntax-tab-intro').isVisible(), false, 'Student must not see intro tab');
+  assert.equal(await page.locator('#syntax-tab-basic').isVisible(), false, 'Student must not see basic tab');
+  assert.equal(await page.locator('#syntax-tab-code').isVisible(), true, 'Student must see SYNTAX CODE tab');
+  assert.equal(await page.locator('#syntax-course-title').textContent(), 'SYNTAX CODE');
+  await page.evaluate(() => {
+    openSyntaxUnit('intro', 1);
+    openSyntaxUnit('basic', 1);
+    restoreAppRoute({screenId:'syntax-player-screen', syntaxLevelId:'intro', syntaxUnit:1});
+  });
+  assert.deepEqual(await page.evaluate(() => syntaxRequests), [], 'Student must not trigger intro/basic video requests');
+  assert.ok(await page.locator('#syntax-screen').isVisible());
+  await page.evaluate(async () => { await openSyntaxUnit('code', 1, 0); });
+  assert.deepEqual(await page.evaluate(() => syntaxRequests.splice(0)), ['videos/grammar/GI2-C01-U01-P01.mp4']);
+  assert.equal(await page.evaluate(() => getSyntaxCodeObjectPaths().length), 50, 'SYNTAX CODE must resolve 50 video paths');
   await page.evaluate(() => {
     portalState.currentProfile = {role:'admin', adminScope:'all', classIds:[]};
     showPortalScreen();

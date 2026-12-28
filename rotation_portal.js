@@ -7,6 +7,12 @@ const PORTAL_STORAGE_KEYS = {
 const PORTAL_CONFIG = window.ROTATION_PORTAL_CONFIG || {}
 const PORTAL_GRAMMAR_ONLY_CLASS_ID = 'class-grammar-only'
 const PORTAL_CLASS_REFERENCE = [
+  { id: 'class-m1-a', name: '중1A' },
+  { id: 'class-m1-b', name: '중1B' },
+  { id: 'class-m2-a', name: '중2A' },
+  { id: 'class-m2-b', name: '중2B' },
+  { id: 'class-m3-a', name: '중3A' },
+  { id: 'class-m3-b', name: '중3B' },
   { id: 'class-1-gangseo-b', name: '1강서B' },
   { id: 'class-2-gangseo-a', name: '2강서A' },
   { id: 'class-3-gangseo', name: '3강서' },
