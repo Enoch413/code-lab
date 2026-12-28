@@ -40,8 +40,8 @@ const PREP_SCREEN_IDS = [
 
 const CHROME_SCREEN_TITLES = {
   'portal-screen': { title: 'CODE LAB', sub: '홈' },
-  'grammar-screen': { title: 'GRAMMAR', sub: '레벨 선택' },
-  'grammar-player-screen': { title: 'GRAMMAR', sub: '영상 학습' },
+  'grammar-screen': { title: 'FRAME', sub: '레벨 선택' },
+  'grammar-player-screen': { title: 'FRAME', sub: '영상 학습' },
   'syntax-screen': { title: 'SYNTAX', sub: '레벨 선택' },
   'syntax-player-screen': { title: 'SYNTAX', sub: '영상 학습' },
   'level-test-screen': { title: 'LEVEL TEST', sub: '레벨테스트 선택' },
@@ -62,8 +62,8 @@ const CHROME_SCREEN_TITLES = {
 
 const CHROME_BREADCRUMBS = {
   'portal-screen': ['CODE LAB', 'HOME'],
-  'grammar-screen': ['CODE LAB', 'GRAMMAR'],
-  'grammar-player-screen': ['CODE LAB', 'GRAMMAR', 'VIDEO'],
+  'grammar-screen': ['CODE LAB', 'FRAME'],
+  'grammar-player-screen': ['CODE LAB', 'FRAME', 'VIDEO'],
   'syntax-screen': ['HOME', 'SYNTAX'],
   'syntax-player-screen': ['HOME', 'SYNTAX', 'VIDEO'],
   'level-test-screen': ['CODE LAB', 'LEVEL TEST'],
@@ -3542,7 +3542,7 @@ function getAppBreadcrumb(screenId){
   }
   if(screenId === 'grammar-player-screen'){
     const grammarContext = getCurrentGrammarUnitContext()
-    return ['HOME', 'GRAMMAR', grammarContext && grammarContext.unit ? grammarContext.unit.title : 'VIDEO']
+    return ['HOME', 'FRAME', grammarContext && grammarContext.unit ? grammarContext.unit.title : 'VIDEO']
   }
   if(screenId === 'level-test-screen') return ['HOME', 'LEVEL TEST']
   if(screenId === 'portal-screen') return ['HOME']
@@ -3681,7 +3681,7 @@ function navigateAppChromeBreadcrumb(screenId, index, label){
     openCheckPortal()
     return
   }
-  if(target === 'GRAMMAR'){
+  if(target === 'GRAMMAR' || target === 'FRAME'){
     openGrammarPortal()
     return
   }

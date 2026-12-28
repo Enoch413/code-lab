@@ -98,7 +98,7 @@ async function testSyntax(page) {
   });
   const home = page.locator('#portal-syntax-btn');
   const units = page.locator('[data-syntax-unit]');
-  const order = ['PREP','CHECK','GRAMMAR','SYNTAX','LEVEL TEST','ADMIN'];
+  const order = ['PREP','CHECK','FRAME','SYNTAX','LEVEL TEST','ADMIN'];
   assert.deepEqual(await page.locator('#portal-screen .portal-card:visible .portal-title').allTextContents(), order);
   assert.deepEqual(await page.locator('#app-drawer [data-drawer-action]').evaluateAll(nodes =>
     nodes.map(n => n.dataset.drawerAction).filter(s => ['prep','check','grammar-lab','syntax','level-test'].includes(s))
