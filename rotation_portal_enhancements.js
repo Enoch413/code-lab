@@ -2936,8 +2936,15 @@ function getAccessibleGrammarChapters(level){
   })
 }
 
+function hasStudentHighSchoolGrammarAccess(profile = portalState.currentProfile){
+  return !!profile && String(profile.role || 'student').trim().toLowerCase() === 'student' &&
+    !profile.loginDisabled && !isPasswordResetRequired(profile) && profile.grammarHighSchoolAccess === true
+}
+
 function canOpenGrammarLevel(level){
-  return !level.hidden && (!level.staffOnly || isPortalAdmin())
+  if(!level || level.hidden) return false
+  if(!level.staffOnly) return true
+  return isPortalAdmin() || (level.id === 'lv-high-school' && hasStudentHighSchoolGrammarAccess())
 }
 
 function getAccessibleGrammarLevels(){
@@ -2958,7 +2965,10 @@ async function openGrammarPortal(levelId){
   await ensureCurrentGrammarProgressLoaded(false)
   const requestedLevelId = typeof levelId === 'string' ? levelId : ''
   const accessibleLevels = getAccessibleGrammarLevels()
-  const requestedLevel = getAccessibleGrammarLevel(requestedLevelId || portalState.grammarLevelId)
+  const preferredLevelId = requestedLevelId
+    || portalState.grammarLevelId
+    || (hasStudentHighSchoolGrammarAccess() ? 'lv-high-school' : '')
+  const requestedLevel = getAccessibleGrammarLevel(preferredLevelId)
     || accessibleLevels[0]
     || null
   if(!requestedLevel){
@@ -11440,6 +11450,7 @@ function normalizeUserProfile(source){
     grammarUnitIds: normalizeGrammarUnitIds(source && source.grammarUnitIds),
     grammarObjectPaths: normalizeGrammarObjectPaths(source && source.grammarObjectPaths),
     syntaxCodeAccess: !!(source && source.syntaxCodeAccess),
+    grammarHighSchoolAccess: !!(source && source.grammarHighSchoolAccess),
     grammarAccessUpdatedAt: String(source && source.grammarAccessUpdatedAt || '').trim(),
     grammarAccessUpdatedBy: String(source && source.grammarAccessUpdatedBy || '').trim(),
     createdAt: String(source && source.createdAt || '').trim(),
@@ -11474,6 +11485,7 @@ function normalizeUserProfileLocal(source){
     grammarUnitIds: normalizeGrammarUnitIds(source && source.grammarUnitIds),
     grammarObjectPaths: normalizeGrammarObjectPaths(source && source.grammarObjectPaths),
     syntaxCodeAccess: !!(source && source.syntaxCodeAccess),
+    grammarHighSchoolAccess: !!(source && source.grammarHighSchoolAccess),
     grammarAccessUpdatedAt: String(source && source.grammarAccessUpdatedAt || '').trim(),
     grammarAccessUpdatedBy: String(source && source.grammarAccessUpdatedBy || '').trim(),
     createdAt: String(source && source.createdAt || '').trim(),

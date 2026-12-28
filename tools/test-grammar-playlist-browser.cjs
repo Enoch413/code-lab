@@ -346,6 +346,21 @@ async function testPlaylist(browser, width) {
     assert.equal(await highSchoolTab.isVisible(), false);
     assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.02', 'Students can still open an assigned unit at its original level');
     await page.evaluate(async () => {
+      portalState.currentProfile = { role: 'student', grammarAccessMode: 'units', grammarUnitIds: ['GI2-C00-U01'], grammarHighSchoolAccess: true, passwordResetRequired: true };
+      portalState.grammarLevelId = '';
+      await openGrammarPortal();
+    });
+    assert.equal(await highSchoolTab.isVisible(), false, 'Pending password reset must block student LV.04');
+    await page.evaluate(async () => {
+      portalState.currentProfile = { role: 'student', grammarAccessMode: 'units', grammarUnitIds: ['GI2-C00-U01'], grammarHighSchoolAccess: true };
+      portalState.grammarLevelId = '';
+      await openGrammarPortal();
+    });
+    assert.equal(await highSchoolTab.isVisible(), true, 'Student with grammarHighSchoolAccess sees LV.04');
+    assert.equal(await page.locator('#grammar-course-title').innerText(), 'LV.04 · 고등학생용', 'Student with grammarHighSchoolAccess defaults to LV.04');
+    assert.equal(await rows.count(), 1);
+    await page.evaluate(async () => {
+      portalState.currentProfile = { role: 'student', grammarAccessMode: 'units', grammarUnitIds: ['GI2-C00-U01'] };
       getGrammarLevel('lv-high-school').staffOnly = false;
       await openGrammarPortal('lv-high-school');
     });
