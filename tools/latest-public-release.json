@@ -1,11 +1,11 @@
 {
-  "sourceCommit": "d32abb75c2ddd4b7fc8ffa8f32bcee6d2db2cc59",
+  "sourceCommit": "3b13f53a98b50eb8a3a37277cad500e94b6b227e",
   "rulesSha256": {
     "firestore.rules": "70e28878a4612215222ab506a759ff67f772e298346c422da591b72d708a8ad4",
     "storage.rules": "6e3ece0777a67c48ef55424ed1a6da7977df729fcf4c7355a39a1f115fa11ba7"
   },
   "fileHashes": {
-    "index.html": "5e86fb066fdee492410e6241652d019ea19006e337e4be3c31d6bccc26b4edf7",
+    "index.html": "8b61d9a1c0d736ca8c9ff5e1274845b8fe80b4d566a01511de18ffb7ac8c03fb",
     "ROTATION_PREP_MOBILE.html": "69d56d3ad5cd0ab2feafa2be15cae4d893bde5865571b7d9f5bab3a2b8b8e6ea",
     "rotation_prep.css": "b6d5691a26d0be5ba680770735949de4408d55eda8f3aa3574e73cdbf4b9d524",
     "firebase-config.js": "8066b40a085acc7c7d5ba4ec0da743621ee9d70460c4fff244f7b0599d6dfde6",
@@ -15,7 +15,7 @@
     "rotation_prep_ui.js": "d704cac3f3e73ad546b2d3d1a0b0dc7a49a0d6024f70bd8f7b49cd0800ae3966",
     "rotation_portal.js": "bb80db9f078bcc563da9e40ba816a700b8abac87fc88dbfe8fb51fdc44e8a1b7",
     "rotation_portal_enhancements.js": "c94d34d9347ccd53e2824f124404fcf2900d647a6219571187fbeb96ddfb9419",
-    "grammar_catalog.js": "f73963151cfb4f923e6862d36bb9599131f33056d5dc17810dfcffa362403ce6",
+    "grammar_catalog.js": "958c848bcb825167833477b99c2a326f36ab4fec8ebac47f77f0744917eaad07",
     "manifest.webmanifest": "35b4f0a048f6debe6d9ce8f927049e90c8c035850ad1e645d2b1b961663afd58",
     "service-worker.js": "f6b91d700cbe44d8b918548e341dd6368a6319d56281807816d914ceddfc3e1e",
     "prep-icon-180.png": "5cdaf3034a0081c49d82981def8ccd67b2a8d77fb1d315d457b899d7e8830cf5",
