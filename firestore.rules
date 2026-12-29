@@ -161,12 +161,15 @@ service cloud.firestore {
         && wordLabScopeUpdate(request.resource.data, resource.data)
         && request.resource.data.scopeLabel is string && request.resource.data.scopeLabel.size() <= 180
         && wordLabStamp(request.resource.data) && wordLabVersionLinked(examId, request.resource.data);
-      allow delete: if false;
+      allow delete: if wordLabEditClass(resource.data.classId);
 
       match /versions/{versionId} {
         allow read: if wordLabClass(wordLabExam(examId).classId);
         allow create: if wordLabVersionCreate(examId, versionId, request.resource.data);
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if isAdmin()
+          && exists(/databases/$(database)/documents/wordLabExams/$(examId))
+          && wordLabEditClass(wordLabExam(examId).classId);
       }
     }
 
@@ -265,7 +268,7 @@ service cloud.firestore {
         && wordLabGradeSequence(request.resource.data, resource.data)
         && (wordLabEnrolled(request.resource.data)
           || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['first', 'second', 'third', 'fourth', 'fifth']));
-      allow delete: if false;
+      allow delete: if wordLabEditClass(resource.data.classId);
     }
 
     match /users/{userId} {
