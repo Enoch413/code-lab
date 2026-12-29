@@ -4399,24 +4399,8 @@ body.app-screen-study-cafe .app-chrome{
 }
 
 .portal-card-vocabulary{
-  background:linear-gradient(135deg,#d3e6fb 0%,#e5f1fd 100%);
-  color:#173554;
-  border:1px solid rgba(23,53,84,.12);
-}
-
-#portal-screen .portal-card-vocabulary .portal-kicker,
-#portal-screen .portal-card-vocabulary .portal-title,
-#portal-screen .portal-card-vocabulary .ui-action-icon{
-  color:#173554;
-}
-
-#portal-screen .portal-card-vocabulary .portal-kicker{
-  color:#2b547e;
-}
-
-#portal-screen .portal-card-vocabulary::after{
-  background:rgba(23,53,84,.32);
-  box-shadow:16px 0 0 rgba(23,53,84,.16), 32px 0 0 rgba(23,53,84,.08);
+  background:linear-gradient(135deg,#414365 0%,#55577b 100%);
+  color:#fff;
 }
 
 .portal-card-study-cafe{
