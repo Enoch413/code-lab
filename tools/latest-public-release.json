@@ -1,20 +1,20 @@
 {
-  "sourceCommit": "3b13f53a98b50eb8a3a37277cad500e94b6b227e",
+  "sourceCommit": "334c3400d1e86a1816e86a0506da0b7e11325ce8",
   "rulesSha256": {
-    "firestore.rules": "70e28878a4612215222ab506a759ff67f772e298346c422da591b72d708a8ad4",
+    "firestore.rules": "a2612b2a75569e2c5227bdc7fb455d7b375486f9a821fcb9b127c41b67c6b6c3",
     "storage.rules": "6e3ece0777a67c48ef55424ed1a6da7977df729fcf4c7355a39a1f115fa11ba7"
   },
   "fileHashes": {
-    "index.html": "8b61d9a1c0d736ca8c9ff5e1274845b8fe80b4d566a01511de18ffb7ac8c03fb",
+    "index.html": "20375fa1d3144ff8f8c41f5476ebdc08a21ad1ba82e605ac1f175d35f876fc13",
     "ROTATION_PREP_MOBILE.html": "69d56d3ad5cd0ab2feafa2be15cae4d893bde5865571b7d9f5bab3a2b8b8e6ea",
-    "rotation_prep.css": "b6d5691a26d0be5ba680770735949de4408d55eda8f3aa3574e73cdbf4b9d524",
+    "rotation_prep.css": "36af9df3f9e683637ce1c1f2f0539ca8de871af2cfcd3a644f83c0dc5061ac04",
     "firebase-config.js": "8066b40a085acc7c7d5ba4ec0da743621ee9d70460c4fff244f7b0599d6dfde6",
     "rotation_prep_core.js": "3ee39e933183ecb17186a2d3942b42a6ce7ab574208154dbc64b9f0a87552ed3",
     "rotation_prep_bundle.js": "6a10019b0fa216f12746b4d2f256807a322cc7130a85fcaa4a7bbe0432540802",
     "rotation_prep_passages.js": "fd1c0ea52e393dd5e4f6225eda9153c638cefda958512e8dcb66ad27d149428c",
     "rotation_prep_ui.js": "d704cac3f3e73ad546b2d3d1a0b0dc7a49a0d6024f70bd8f7b49cd0800ae3966",
-    "rotation_portal.js": "bb80db9f078bcc563da9e40ba816a700b8abac87fc88dbfe8fb51fdc44e8a1b7",
-    "rotation_portal_enhancements.js": "c94d34d9347ccd53e2824f124404fcf2900d647a6219571187fbeb96ddfb9419",
+    "rotation_portal.js": "d184d28b40541cf5117d71e8e0044ceca2d4e520300e5a2e305ededa6d375764",
+    "rotation_portal_enhancements.js": "541712b9eae16fb4627505bbb73d410dab2b5f125447e73466bfba6f819e4148",
     "grammar_catalog.js": "958c848bcb825167833477b99c2a326f36ab4fec8ebac47f77f0744917eaad07",
     "manifest.webmanifest": "35b4f0a048f6debe6d9ce8f927049e90c8c035850ad1e645d2b1b961663afd58",
     "service-worker.js": "f6b91d700cbe44d8b918548e341dd6368a6319d56281807816d914ceddfc3e1e",
