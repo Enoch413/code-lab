@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "e8e919fe49bbe34e940f209538218c7cdd24ea93",
+  "sourceCommit": "b28a516a4e4cdf4206b401ad1970fc4fa4c954c1",
   "rulesSha256": {
-    "firestore.rules": "a2612b2a75569e2c5227bdc7fb455d7b375486f9a821fcb9b127c41b67c6b6c3",
+    "firestore.rules": "e5d680e3e5f358dae9cfbd5c4c5b1c517243ea4eecaf44f3c20c4f4675e0a1ff",
     "storage.rules": "6e3ece0777a67c48ef55424ed1a6da7977df729fcf4c7355a39a1f115fa11ba7"
   },
   "fileHashes": {
@@ -14,7 +14,7 @@
     "rotation_prep_passages.js": "fd1c0ea52e393dd5e4f6225eda9153c638cefda958512e8dcb66ad27d149428c",
     "rotation_prep_ui.js": "d704cac3f3e73ad546b2d3d1a0b0dc7a49a0d6024f70bd8f7b49cd0800ae3966",
     "rotation_portal.js": "d184d28b40541cf5117d71e8e0044ceca2d4e520300e5a2e305ededa6d375764",
-    "rotation_portal_enhancements.js": "541712b9eae16fb4627505bbb73d410dab2b5f125447e73466bfba6f819e4148",
+    "rotation_portal_enhancements.js": "40d623c5f3e0a87f6cc20646ff00750012512b9f1d312925f22f62a9d898d478",
     "grammar_catalog.js": "958c848bcb825167833477b99c2a326f36ab4fec8ebac47f77f0744917eaad07",
     "manifest.webmanifest": "35b4f0a048f6debe6d9ce8f927049e90c8c035850ad1e645d2b1b961663afd58",
     "service-worker.js": "f6b91d700cbe44d8b918548e341dd6368a6319d56281807816d914ceddfc3e1e",
