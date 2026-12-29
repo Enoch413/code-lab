@@ -938,6 +938,77 @@ function getVocabularyPortalUrl(){
     : VOCABULARY_PORTAL_URL
 }
 
+const PORTAL_CARD_ORDER_DEFAULT = [
+  'portal-prep-btn',
+  'portal-check-btn',
+  'portal-grammar-lab-btn',
+  'portal-syntax-btn',
+  'portal-vocabulary-btn',
+  'portal-level-test-btn',
+  'portal-admin-btn'
+]
+
+const PORTAL_CARD_ORDER_ADMIN = [
+  'portal-vocabulary-btn',
+  'portal-grammar-lab-btn',
+  'portal-syntax-btn',
+  'portal-prep-btn',
+  'portal-check-btn',
+  'portal-level-test-btn',
+  'portal-admin-btn'
+]
+
+const DRAWER_ACTION_ORDER_DEFAULT = [
+  'drawer-home-btn',
+  'drawer-prep-btn',
+  'drawer-check-btn',
+  'drawer-grammar-lab-btn',
+  'drawer-syntax-btn',
+  'drawer-vocabulary-btn',
+  'drawer-level-test-btn',
+  'drawer-admin-btn'
+]
+
+const DRAWER_ACTION_ORDER_ADMIN = [
+  'drawer-home-btn',
+  'drawer-vocabulary-btn',
+  'drawer-grammar-lab-btn',
+  'drawer-syntax-btn',
+  'drawer-prep-btn',
+  'drawer-check-btn',
+  'drawer-level-test-btn',
+  'drawer-admin-btn'
+]
+
+function reorderChildElementsById(container, orderedIds){
+  if(!container) return
+  const nodes = orderedIds
+    .map(function(id){ return document.getElementById(id) })
+    .filter(function(node){ return node && node.parentNode === container })
+  if(!nodes.length) return
+  let cursor = container.firstElementChild
+  while(cursor && nodes.indexOf(cursor) < 0) cursor = cursor.nextElementSibling
+  let alreadyOrdered = true
+  for(let i = 0; i < nodes.length; i += 1){
+    if(cursor !== nodes[i]){
+      alreadyOrdered = false
+      break
+    }
+    cursor = cursor.nextElementSibling
+  }
+  if(alreadyOrdered) return
+  nodes.forEach(function(node){ container.appendChild(node) })
+}
+
+function syncPortalTabOrder(){
+  const admin = isPortalAdmin()
+  const portalGrid = document.querySelector('#portal-screen .portal-grid')
+  reorderChildElementsById(portalGrid, admin ? PORTAL_CARD_ORDER_ADMIN : PORTAL_CARD_ORDER_DEFAULT)
+  const drawerHome = document.getElementById('drawer-home-btn')
+  const drawerSection = drawerHome && drawerHome.parentNode
+  reorderChildElementsById(drawerSection, admin ? DRAWER_ACTION_ORDER_ADMIN : DRAWER_ACTION_ORDER_DEFAULT)
+}
+
 function syncVocabularyVisibility(){
   const allowed = canAccessVocabularyPortal()
   const targetUrl = getVocabularyPortalUrl()
@@ -7012,6 +7083,7 @@ function updatePortalUserCard(){
   syncRegularPortalAccessVisibility()
   syncSyntaxVisibility()
   syncVocabularyVisibility()
+  syncPortalTabOrder()
 }
 
 function setElementTextSafe(id, text){

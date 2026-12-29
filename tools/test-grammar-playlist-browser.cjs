@@ -98,12 +98,12 @@ async function testSyntax(page) {
   });
   const home = page.locator('#portal-syntax-btn');
   const units = page.locator('[data-syntax-unit]');
-  const order = ['PREP','CHECK','FRAME','SYNTAX','VOCABULARY','LEVEL TEST','ADMIN'];
+  const order = ['VOCABULARY','FRAME','SYNTAX','PREP','CHECK','LEVEL TEST','ADMIN'];
   assert.deepEqual(await page.locator('#portal-screen .portal-card:visible .portal-title').allTextContents(), order);
   assert.equal(await page.locator('#portal-vocabulary-btn').getAttribute('href'), 'https://enoch413.github.io/word-lab/app/');
   assert.deepEqual(await page.locator('#app-drawer [data-drawer-action]').evaluateAll(nodes =>
     nodes.map(n => n.dataset.drawerAction).filter(s => ['prep','check','grammar-lab','syntax','vocabulary','level-test'].includes(s))
-  ), ['prep','check','grammar-lab','syntax','vocabulary','level-test']);
+  ), ['vocabulary','grammar-lab','syntax','prep','check','level-test']);
   await home.click();
   const contents = {
     intro: {
@@ -214,6 +214,7 @@ async function testSyntax(page) {
   assert.equal(await home.isVisible(), true, 'SYNTAX CODE student must see SYNTAX home card');
   assert.equal(await page.locator('#portal-grammar-lab-btn').isVisible(), false, 'SYNTAX CODE only student must not see GRAMMAR portal');
   assert.equal(await page.locator('#portal-vocabulary-btn').isVisible(), false, 'Students must not see VOCABULARY tab');
+  assert.deepEqual(await page.locator('#portal-screen .portal-card:visible .portal-title').allTextContents(), ['PREP','CHECK','SYNTAX','LEVEL TEST']);
   await home.click();
   assert.ok(await page.locator('#syntax-screen').isVisible());
   assert.equal(await page.locator('#syntax-tab-intro').isVisible(), false, 'Student must not see intro tab');
