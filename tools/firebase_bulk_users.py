@@ -120,8 +120,8 @@ def parse_allowed_labs(value: str | None) -> list[str] | None:
 
 def normalize_role(value: str | None) -> str:
     role = str(value or "student").strip().lower() or "student"
-    if role not in {"student", "admin"}:
-        raise ValueError(f"role must be student or admin, got {value!r}")
+    if role not in {"student", "admin", "assistant"}:
+        raise ValueError(f"role must be student, admin, or assistant, got {value!r}")
     return role
 
 

@@ -16,6 +16,8 @@ const PORTAL_CLASS_REFERENCE = [
   { id: 'class-1-gangseo-b', name: '1강서B' },
   { id: 'class-2-gangseo-a', name: '2강서A' },
   { id: 'class-3-gangseo', name: '3강서' },
+  { id: 'class-3-gangseo-a', name: '3강서A' },
+  { id: 'class-3-gangseo-b', name: '3강서B' },
   { id: 'class-1-seonbu', name: '1선부' },
   { id: 'class-2-seonbu', name: '2선부' },
   { id: 'class-3-seonbu', name: '3선부' },
@@ -678,9 +680,19 @@ function isPortalSuperAdmin(){
   return isPortalAdmin() && getPortalAdminScope() === 'all'
 }
 
+function isPortalAssistant(profile){
+  const target = profile || portalState.currentProfile
+  if(!target || target.loginDisabled) return false
+  const role = String(target.role || 'student').trim().toLowerCase()
+  if(role === 'admin') return false
+  const wl = String(target.wordLabAccess || '').trim().toLowerCase()
+  return role === 'assistant' || wl === 'all' || wl === 'assigned'
+}
+
 function getPortalRoleLabel(){
   if(isPortalSuperAdmin()) return '최고 관리자'
   if(isPortalAdmin()) return '관리자'
+  if(isPortalAssistant()) return '조교'
   return '학생'
 }
 

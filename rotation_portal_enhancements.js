@@ -82,15 +82,16 @@ const CHROME_BREADCRUMBS = {
   'admin-screen': ['CODE LAB', 'ADMIN']
 }
 
+const VOCABULARY_PORTAL_URL = 'https://enoch413.github.io/word-lab/app/'
+const VOCABULARY_ARCHIVE_URL = 'https://enoch413.github.io/word-lab/app/?mode=archive'
+
 const ADMIN_PORTAL_LABS = {
-  'WORD LAB': 'https://enoch413.github.io/word-lab/',
   'PDF LAB': 'https://enoch413.github.io/pdf-lab/',
   'MERGER LAB': 'https://merger-lab.nimbler413.chatgpt.site/',
   'PINPOINT LAB': 'https://enoch413.github.io/pinpoint-lab/'
 }
 
 const ADMIN_PORTAL_LAB_BUTTON_IDS = {
-  'WORD LAB': 'admin-portal-word-btn',
   'PDF LAB': 'admin-portal-pdf-btn',
   'MERGER LAB': 'admin-portal-merger-btn',
   'PINPOINT LAB': 'admin-portal-pinpoint-btn'
@@ -640,7 +641,6 @@ function bindPortalEnhancementEvents(){
   })
   bindClick('admin-portal-back-btn', openAdminPortal)
   bindClick('admin-portal-refresh-btn', refreshPortalData)
-  bindClick('admin-portal-word-btn', function(){ openLabPlaceholder('WORD LAB') })
   bindClick('admin-portal-pdf-btn', function(){ openLabPlaceholder('PDF LAB') })
   bindClick('admin-portal-merger-btn', function(){ openLabPlaceholder('MERGER LAB') })
   bindClick('admin-portal-pinpoint-btn', function(){ openLabPlaceholder('PINPOINT LAB') })
@@ -836,6 +836,7 @@ function canAccessGrammarPortal(){
   if(portalState.currentProfile && portalState.currentProfile.loginDisabled) return false
   if(!portalState.currentUser) return false
   if(isPortalAdmin()) return true
+  if(typeof isPortalAssistant === 'function' && isPortalAssistant()) return false
   const mode = getProfileGrammarAccessMode(portalState.currentProfile)
   if(mode === 'all') return true
   return mode === 'units' && getProfileGrammarUnitIds(portalState.currentProfile).length > 0
@@ -871,6 +872,11 @@ function isGrammarOnlyStudent(){
 }
 
 function canAccessPortalScreen(screenId){
+  if(typeof isPortalAssistant === 'function' && isPortalAssistant()){
+    return [
+      'portal-screen', 'account-screen', 'password-screen', 'auth-screen', 'boot-screen', 'pw-screen'
+    ].indexOf(screenId) >= 0
+  }
   if(screenId === 'syntax-screen' || screenId === 'syntax-player-screen') return canAccessSyntax()
   return !isGrammarOnlyStudent() || [
     'portal-screen', 'grammar-screen', 'grammar-player-screen',
@@ -880,17 +886,19 @@ function canAccessPortalScreen(screenId){
 
 function ensurePortalScreenAccess(screenId){
   if(canAccessPortalScreen(screenId)) return true
+  const assistant = typeof isPortalAssistant === 'function' && isPortalAssistant()
   const syntax = screenId === 'syntax-screen' || screenId === 'syntax-player-screen'
-  showToast(syntax ? '현재 계정으로 SYNTAX를 이용할 수 없습니다.' : '초중등 반은 GRAMMAR만 이용할 수 있습니다.', 'var(--red)')
+  showToast(assistant ? '조교 계정은 VOCABULARY만 이용할 수 있습니다.' : (syntax ? '현재 계정으로 SYNTAX를 이용할 수 없습니다.' : '초중등 반은 GRAMMAR만 이용할 수 있습니다.'), 'var(--red)')
   showPortalScreen()
   return false
 }
 
 function syncRegularPortalAccessVisibility(){
-  const restricted = isGrammarOnlyStudent()
+  const assistant = typeof isPortalAssistant === 'function' && isPortalAssistant()
+  const restricted = isGrammarOnlyStudent() || assistant
   const homeLevelTest = document.getElementById('portal-level-test-btn')
   if(homeLevelTest){
-    const visible = !!portalState.currentUser && !portalState.currentProfile?.loginDisabled
+    const visible = !!portalState.currentUser && !portalState.currentProfile?.loginDisabled && !assistant
     homeLevelTest.classList.toggle('hidden', !visible)
     homeLevelTest.setAttribute('aria-hidden', String(!visible))
   }
@@ -903,12 +911,62 @@ function syncRegularPortalAccessVisibility(){
       node.setAttribute('aria-hidden', restricted ? 'true' : 'false')
     })
   })
+  ;['account-prep-btn', 'account-check-btn'].forEach(function(id){
+    const node = document.getElementById(id)
+    if(!node) return
+    node.classList.toggle('hidden', restricted)
+    node.disabled = restricted
+    node.setAttribute('aria-hidden', restricted ? 'true' : 'false')
+  })
   const drawerLevelTest = document.getElementById('drawer-level-test-btn')
   if(drawerLevelTest){
     drawerLevelTest.classList.toggle('hidden', restricted)
     drawerLevelTest.disabled = restricted
     drawerLevelTest.setAttribute('aria-hidden', String(restricted))
   }
+}
+
+function canAccessVocabularyPortal(){
+  if(!portalState.currentUser || !portalState.currentProfile) return false
+  if(portalState.currentProfile.loginDisabled || isPasswordResetRequired(portalState.currentProfile)) return false
+  return isPortalAdmin() || (typeof isPortalAssistant === 'function' && isPortalAssistant())
+}
+
+function getVocabularyPortalUrl(){
+  return (typeof isPortalAssistant === 'function' && isPortalAssistant() && !isPortalAdmin())
+    ? VOCABULARY_ARCHIVE_URL
+    : VOCABULARY_PORTAL_URL
+}
+
+function syncVocabularyVisibility(){
+  const allowed = canAccessVocabularyPortal()
+  const targetUrl = getVocabularyPortalUrl()
+  const homeLink = document.getElementById('portal-vocabulary-btn')
+  if(homeLink){
+    homeLink.classList.toggle('hidden', !allowed)
+    homeLink.setAttribute('aria-hidden', String(!allowed))
+    if(allowed) homeLink.setAttribute('href', targetUrl)
+  }
+  const drawerButton = document.getElementById('drawer-vocabulary-btn')
+  if(drawerButton){
+    drawerButton.classList.toggle('hidden', !allowed)
+    drawerButton.disabled = !allowed
+    drawerButton.setAttribute('aria-hidden', String(!allowed))
+  }
+}
+
+function openVocabularyPortal(){
+  if(!canAccessVocabularyPortal()){
+    showToast('현재 계정으로 VOCABULARY를 이용할 수 없습니다.', 'var(--red)')
+    return
+  }
+  const popup = window.open('', '_blank')
+  if(!popup){
+    showToast('새 창이 차단되었습니다. 브라우저 팝업 허용 후 다시 눌러 주세요.', 'var(--red)')
+    return
+  }
+  popup.opener = null
+  popup.location.href = getVocabularyPortalUrl()
 }
 
 function ensureGrammarAccess(){
@@ -1074,6 +1132,7 @@ function runDrawerAction(action){
   if(action === 'study-cafe') return openStudyCafePortal()
   if(action === 'grammar-lab') return openGrammarPortal()
   if(action === 'syntax') return openSyntaxPortal()
+  if(action === 'vocabulary') return openVocabularyPortal()
   if(action === 'admin') return openAdminPortal()
   if(action === 'account') return openAccountScreen()
   if(action === 'password') return openPasswordScreen(false)
@@ -4374,7 +4433,6 @@ function normalizeAdminPortalLabName(value){
   const raw = String(value || '').trim().toLowerCase()
   if(!raw) return ''
   if(raw === 'all' || raw === '*') return '*'
-  if(raw === 'word' || raw === 'wordlab' || raw === 'word-lab' || raw === 'word lab') return 'WORD LAB'
   if(raw === 'pdf' || raw === 'pdflab' || raw === 'pdf-lab' || raw === 'pdf lab') return 'PDF LAB'
   if(raw === 'merger' || raw === 'mergerlab' || raw === 'merger-lab' || raw === 'merger lab') return 'MERGER LAB'
   // Preserve existing instructor access without rewriting account profiles.
@@ -6953,6 +7011,7 @@ function updatePortalUserCard(){
   syncGrammarAccessVisibility()
   syncRegularPortalAccessVisibility()
   syncSyntaxVisibility()
+  syncVocabularyVisibility()
 }
 
 function setElementTextSafe(id, text){
@@ -8181,7 +8240,7 @@ async function loadPortalCheckDataFromSources(){
 
 async function syncPrepContentAfterLogin(forceReload){
   if(!portalState.currentUser) return false
-  if(isGrammarOnlyStudent()) return false
+  if(isGrammarOnlyStudent() || (typeof isPortalAssistant === 'function' && isPortalAssistant())) return false
   if(portalState.prepSyncPromise && !forceReload) return portalState.prepSyncPromise
 
   const session = portalState.userSession
@@ -11452,6 +11511,7 @@ function normalizeUserProfile(source){
     grammarObjectPaths: normalizeGrammarObjectPaths(source && source.grammarObjectPaths),
     syntaxCodeAccess: !!(source && source.syntaxCodeAccess),
     grammarHighSchoolAccess: !!(source && source.grammarHighSchoolAccess),
+    wordLabAccess: String(source && source.wordLabAccess || '').trim().toLowerCase(),
     grammarAccessUpdatedAt: String(source && source.grammarAccessUpdatedAt || '').trim(),
     grammarAccessUpdatedBy: String(source && source.grammarAccessUpdatedBy || '').trim(),
     createdAt: String(source && source.createdAt || '').trim(),
@@ -11487,6 +11547,7 @@ function normalizeUserProfileLocal(source){
     grammarObjectPaths: normalizeGrammarObjectPaths(source && source.grammarObjectPaths),
     syntaxCodeAccess: !!(source && source.syntaxCodeAccess),
     grammarHighSchoolAccess: !!(source && source.grammarHighSchoolAccess),
+    wordLabAccess: String(source && source.wordLabAccess || '').trim().toLowerCase(),
     grammarAccessUpdatedAt: String(source && source.grammarAccessUpdatedAt || '').trim(),
     grammarAccessUpdatedBy: String(source && source.grammarAccessUpdatedBy || '').trim(),
     createdAt: String(source && source.createdAt || '').trim(),

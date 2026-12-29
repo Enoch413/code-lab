@@ -4398,6 +4398,10 @@ body.app-screen-study-cafe .app-chrome{
   background:linear-gradient(135deg,#70421b 0%,#774919 100%);
 }
 
+.portal-card-vocabulary{
+  background:linear-gradient(135deg,#164e4a 0%,#1f6b61 100%);
+}
+
 .portal-card-study-cafe{
   background:linear-gradient(135deg,#6b2f4b 0%,#9b4863 100%);
 }

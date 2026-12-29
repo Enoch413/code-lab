@@ -9,6 +9,7 @@ const cards=html.slice(html.indexOf('id="admin-portal-screen"'),html.indexOf('id
 assert.match(cards,/id="admin-portal-merger-btn"/)
 assert.match(cards,/>MERGER LAB<\/strong>/)
 assert.ok(!/BUILDER LAB|admin-portal-builder-btn/.test(cards))
+assert.ok(!/WORD LAB|admin-portal-word-btn/.test(cards))
 const nodes=new Map(),toasts=[],opened=[]
 const node=id=>{if(!nodes.has(id))nodes.set(id,{classList:{toggle(name,value){this[name]=value}},textContent:''});return nodes.get(id)}
 const ctx=vm.createContext({portalState:{currentProfile:{allowedLabs:['builder-lab']}},
@@ -18,9 +19,9 @@ const ctx=vm.createContext({portalState:{currentProfile:{allowedLabs:['builder-l
 vm.runInContext(source.slice(source.indexOf('const ADMIN_PORTAL_LABS ='),source.indexOf('portalState.forcePasswordReset')),ctx)
 for(const name of ['getAllAdminPortalLabs','filterAdminPortalLabsForCurrentUser','normalizeAdminPortalLabName','normalizeAdminPortalLabList','extractAdminPortalLabList','resolveAdminPortalLabList','applyAdminPortalLabVisibility','isAdminPortalLabAllowed','openLabPlaceholder','openToolsPortal'])vm.runInContext(definitions.get(name),ctx)
 const plain=value=>JSON.parse(JSON.stringify(value))
-assert.deepEqual(plain(ctx.getAllAdminPortalLabs()).sort(),['MERGER LAB','PDF LAB','PINPOINT LAB','WORD LAB'])
+assert.deepEqual(plain(ctx.getAllAdminPortalLabs()).sort(),['MERGER LAB','PDF LAB','PINPOINT LAB'])
 for(const alias of ['merger','mergerlab','merger-lab',' MERGER LAB ','builder','builderlab','builder-lab','BUILDER LAB'])assert.equal(ctx.normalizeAdminPortalLabName(alias),'MERGER LAB')
-for(const field of ['allowedLabs','toolLabs','labAccess'])assert.deepEqual(plain(ctx.extractAdminPortalLabList({[field]:['builder-lab','merger-lab','word-lab']})),['MERGER LAB','WORD LAB'])
+for(const field of ['allowedLabs','toolLabs','labAccess'])assert.deepEqual(plain(ctx.extractAdminPortalLabList({[field]:['builder-lab','merger-lab','word-lab','pdf-lab']})),['MERGER LAB','PDF LAB'])
 assert.deepEqual(plain(await ctx.resolveAdminPortalLabList()),['MERGER LAB'])
 ctx.portalState.currentProfile={role:'admin',adminScope:'assigned'}
 assert.deepEqual(plain(await ctx.resolveAdminPortalLabList()).sort(),plain(ctx.getAllAdminPortalLabs()).sort())
@@ -30,7 +31,7 @@ assert.deepEqual(plain(ctx.normalizeAdminPortalLabList(['all'])).sort(),plain(ct
 assert.deepEqual(plain(ctx.normalizeAdminPortalLabList(['unknown'])),[])
 ctx.portalState.adminPortalAllowedLabs=['MERGER LAB'];ctx.applyAdminPortalLabVisibility(['MERGER LAB'])
 assert.equal(node('admin-portal-merger-btn').classList.hidden,false)
-assert.equal(node('admin-portal-word-btn').classList.hidden,true)
+assert.equal(node('admin-portal-pdf-btn').classList.hidden,true)
 assert.equal(node('count').textContent,'1 LAB')
 const binding=source.match(/^  bindClick\('admin-portal-merger-btn'.+$/m);assert.ok(binding)
 vm.runInContext(binding[0],ctx);node('admin-portal-merger-btn').click()

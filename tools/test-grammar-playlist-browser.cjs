@@ -98,11 +98,12 @@ async function testSyntax(page) {
   });
   const home = page.locator('#portal-syntax-btn');
   const units = page.locator('[data-syntax-unit]');
-  const order = ['PREP','CHECK','FRAME','SYNTAX','LEVEL TEST','ADMIN'];
+  const order = ['PREP','CHECK','FRAME','SYNTAX','VOCABULARY','LEVEL TEST','ADMIN'];
   assert.deepEqual(await page.locator('#portal-screen .portal-card:visible .portal-title').allTextContents(), order);
+  assert.equal(await page.locator('#portal-vocabulary-btn').getAttribute('href'), 'https://enoch413.github.io/word-lab/app/');
   assert.deepEqual(await page.locator('#app-drawer [data-drawer-action]').evaluateAll(nodes =>
-    nodes.map(n => n.dataset.drawerAction).filter(s => ['prep','check','grammar-lab','syntax','level-test'].includes(s))
-  ), ['prep','check','grammar-lab','syntax','level-test']);
+    nodes.map(n => n.dataset.drawerAction).filter(s => ['prep','check','grammar-lab','syntax','vocabulary','level-test'].includes(s))
+  ), ['prep','check','grammar-lab','syntax','vocabulary','level-test']);
   await home.click();
   const contents = {
     intro: {
@@ -212,6 +213,7 @@ async function testSyntax(page) {
   });
   assert.equal(await home.isVisible(), true, 'SYNTAX CODE student must see SYNTAX home card');
   assert.equal(await page.locator('#portal-grammar-lab-btn').isVisible(), false, 'SYNTAX CODE only student must not see GRAMMAR portal');
+  assert.equal(await page.locator('#portal-vocabulary-btn').isVisible(), false, 'Students must not see VOCABULARY tab');
   await home.click();
   assert.ok(await page.locator('#syntax-screen').isVisible());
   assert.equal(await page.locator('#syntax-tab-intro').isVisible(), false, 'Student must not see intro tab');
@@ -228,6 +230,28 @@ async function testSyntax(page) {
   await page.evaluate(async () => { await openSyntaxUnit('code', 1, 0); });
   assert.deepEqual(await page.evaluate(() => syntaxRequests.splice(0)), ['videos/grammar/GI2-C01-U01-P01.mp4']);
   assert.equal(await page.evaluate(() => getSyntaxCodeObjectPaths().length), 50, 'SYNTAX CODE must resolve 50 video paths');
+  // Assistant role: sees ONLY VOCABULARY card pointing directly to archive mode.
+  await page.evaluate(() => {
+    portalState.currentProfile = {role:'assistant', wordLabAccess:'all', classIds:[], name:'WORD LAB 조교', studentId:'wordlab'};
+    showPortalScreen();
+  });
+  assert.deepEqual(await page.locator('#portal-screen .portal-card:visible .portal-title').allTextContents(), ['VOCABULARY']);
+  assert.equal(await page.locator('#portal-vocabulary-btn').getAttribute('href'), 'https://enoch413.github.io/word-lab/app/?mode=archive');
+  assert.equal(await page.locator('#portal-user-meta').textContent().then(t => t.includes('조교')), true);
+  await page.evaluate(() => {
+    runDrawerAction('prep');
+    runDrawerAction('check');
+    runDrawerAction('grammar-lab');
+    runDrawerAction('syntax');
+    runDrawerAction('level-test');
+    runDrawerAction('admin');
+  });
+  assert.ok(await page.locator('#portal-screen').isVisible(), 'Assistant cannot navigate to other portal screens');
+  await page.evaluate(() => {
+    portalState.currentProfile = {role:'assistant', wordLabAccess:'all', classIds:[], passwordResetRequired:true};
+    showPortalScreen();
+  });
+  assert.equal(await page.locator('#portal-vocabulary-btn').isVisible(), false, 'Pending password reset must hide VOCABULARY for assistant');
   await page.evaluate(() => {
     portalState.currentProfile = {role:'admin', adminScope:'all', classIds:[]};
     showPortalScreen();

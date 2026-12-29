@@ -44,8 +44,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--role",
-        choices=["student", "admin"],
+        choices=["student", "admin", "assistant"],
         help="New role value.",
+    )
+    parser.add_argument(
+        "--word-lab-access",
+        choices=["", "all", "assigned"],
+        help="WORD LAB assistant access scope (all, assigned, or empty string to clear).",
     )
     parser.add_argument(
         "--admin-scope",
@@ -255,6 +260,8 @@ def main() -> int:
         }
         if target_allowed_labs is not None:
             user_doc["allowedLabs"] = target_allowed_labs
+        if args.word_lab_access is not None:
+            user_doc["wordLabAccess"] = args.word_lab_access
 
         print(f"UID={uid}")
         print(f"CURRENT_LOGIN_ID={current_login_id}")
