@@ -86,12 +86,195 @@ service cloud.firestore {
           || data.get('assignmentMode', '') == 'personal' && data.get('targetUserIds', []).size() > 0);
     }
 
+    function wordLabStaff() {
+      return isActive() && userDoc().data.get('passwordResetRequired', false) == false
+        && (isAdmin() || userDoc().data.get('wordLabAccess', '') in ['all', 'assigned']);
+    }
+
+    function wordLabClass(classId) {
+      return wordLabStaff() && (isFullAdmin()
+        || (!isAdmin() && userDoc().data.get('wordLabAccess', '') == 'all')
+        || classId in userDoc().data.get('classIds', []));
+    }
+
+    function wordLabEditClass(classId) {
+      return isAdmin() && wordLabClass(classId);
+    }
+
+    function wordLabStamp(data) {
+      return data.updatedBy == request.auth.uid && data.updatedAt == request.time;
+    }
+
+    function wordLabExam(examId) {
+      return get(/databases/$(database)/documents/wordLabExams/$(examId)).data;
+    }
+
+    function wordLabVersionLinked(examId, data) {
+      let versionId = data.versionId;
+      return versionId is string && versionId.matches('[1-9][0-9]{0,5}')
+        && int(versionId) == data.revision
+        && existsAfter(/databases/$(database)/documents/wordLabExams/$(examId)/versions/$(versionId));
+    }
+
+    function wordLabExamCreate(data) {
+      return data.keys().hasOnly(['classId', 'className', 'date', 'title', 'studentIds', 'students',
+          'questionCount', 'passPercent', 'quizMode', 'meaningMode', 'scopeLabel', 'revision',
+          'versionId', 'teacherName', 'createdBy', 'updatedAt', 'updatedBy'])
+        && data.classId is string && data.classId.size() > 0
+        && data.className is string && data.className.size() > 0 && data.className.size() <= 150
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.date is string && data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && data.students is list && data.students.size() > 0 && data.students.size() <= 300
+        && data.studentIds is list && data.studentIds.toSet().size() == data.students.size()
+        && data.studentIds.size() == data.students.size()
+        && data.questionCount is int && data.questionCount >= 5 && data.questionCount <= 100
+        && data.passPercent == 90
+        && data.quizMode in ['word-to-meaning', 'meaning-to-word', 'mixed']
+        && data.meaningMode in ['single', 'all-pos']
+        && data.scopeLabel is string && data.scopeLabel.size() <= 180
+        && data.get('teacherName', '') is string && data.get('teacherName', '').size() <= 100
+        && data.revision == 1 && data.createdBy == request.auth.uid && wordLabStamp(data);
+    }
+
+    function wordLabScopeUpdate(next, previous) {
+      let base = next.get('baseVersionId', '');
+      let pointers = next.get('studentVersions', {});
+      let labels = next.get('scopeLabels', {});
+      return base is string && pointers is map && labels is map
+        && pointers.keys().hasOnly(previous.studentIds)
+        && labels.size() <= previous.studentIds.size() + 1
+        && (base == ''
+          ? next.revision == previous.revision + 1 && pointers.size() == 0 && labels.size() == 0
+          : base == previous.get('baseVersionId', previous.versionId)
+            && labels.keys().hasAll([base, next.versionId]));
+    }
+
+    match /wordLabExams/{examId} {
+      allow read: if wordLabClass(resource.data.classId);
+      allow create: if wordLabEditClass(request.resource.data.classId)
+        && wordLabExamCreate(request.resource.data) && wordLabVersionLinked(examId, request.resource.data);
+      allow update: if wordLabEditClass(resource.data.classId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revision', 'versionId', 'scopeLabel',
+          'baseVersionId', 'studentVersions', 'scopeLabels', 'updatedAt', 'updatedBy'])
+        && request.resource.data.revision is int && request.resource.data.revision > resource.data.revision
+        && request.resource.data.revision <= resource.data.revision + resource.data.studentIds.size()
+        && wordLabScopeUpdate(request.resource.data, resource.data)
+        && request.resource.data.scopeLabel is string && request.resource.data.scopeLabel.size() <= 180
+        && wordLabStamp(request.resource.data) && wordLabVersionLinked(examId, request.resource.data);
+      allow delete: if false;
+
+      match /versions/{versionId} {
+        allow read: if wordLabClass(wordLabExam(examId).classId);
+        allow create: if wordLabVersionCreate(examId, versionId, request.resource.data);
+        allow update, delete: if false;
+      }
+    }
+
+    function wordLabVersionCreate(examId, versionId, data) {
+      let path = /databases/$(database)/documents/wordLabExams/$(examId);
+      let exam = getAfter(path).data;
+      return wordLabEditClass(exam.classId) && versionId.matches('[1-9][0-9]{0,5}')
+        && int(versionId) <= exam.revision
+        && (exists(path) ? int(versionId) > get(path).data.revision : versionId == '1')
+        && exam.updatedAt == request.time && wordLabStamp(data)
+        && data.keys().hasOnly(['scope', 'rawText', 'words', 'first', 'second', 'third', 'fourth', 'fifth', 'updatedAt', 'updatedBy'])
+        && data.scope is string && data.rawText is string
+        && data.words is list && data.words.size() >= exam.questionCount
+        && wordLabValidOrder(data.first, exam) && wordLabValidOrder(data.second, exam)
+        && wordLabValidOrder(data.get('third', data.second), exam)
+        && wordLabValidOrder(data.get('fourth', data.second), exam)
+        && wordLabValidOrder(data.get('fifth', data.second), exam);
+    }
+
+    function wordLabValidOrder(order, exam) {
+      return order is list && order.size() == exam.questionCount && order.toSet().size() == exam.questionCount;
+    }
+
+    function wordLabValidGrade(grade, exam) {
+      return grade == null || (grade is map && grade.keys().hasOnly(['score', 'status', 'manual'])
+        && grade.status in ['pass', 'retest'] && grade.manual is bool
+        && (grade.score == null || (grade.score is int && grade.score >= 0 && grade.score <= exam.questionCount))
+        && (grade.manual || (grade.score is int
+          && (grade.status == 'pass') == (grade.score * 100 >= exam.passPercent * exam.questionCount))));
+    }
+
+    function wordLabValidScore(scoreId, data) {
+      let exam = wordLabExam(data.examId);
+      let versionId = exam.get('studentVersions', {}).get(data.studentId, exam.get('baseVersionId', exam.versionId));
+      return data.keys().hasOnly(['examId', 'revision', 'classId', 'date', 'studentId', 'title',
+          'maxScore', 'first', 'second', 'third', 'fourth', 'fifth', 'firstPrintedAt', 'firstPrintedBy', 'updatedAt', 'updatedBy'])
+        && wordLabClass(exam.classId) && wordLabStamp(data)
+        && versionId is string && versionId.matches('[1-9][0-9]{0,5}') && int(versionId) == data.revision
+        && exists(/databases/$(database)/documents/wordLabExams/$(data.examId)/versions/$(versionId))
+        && exam.classId == data.classId && exam.date == data.date
+        && exam.title == data.title && exam.questionCount == data.maxScore
+        && data.studentId in exam.studentIds
+        && scoreId == data.examId + '~' + versionId + '~' + data.studentId
+        && wordLabValidGrade(data.first, exam) && wordLabValidGrade(data.second, exam)
+        && wordLabValidGrade(data.get('third', null), exam)
+        && wordLabValidGrade(data.get('fourth', null), exam)
+        && wordLabValidGrade(data.get('fifth', null), exam);
+    }
+
+    function wordLabIsRetest(grade) {
+      return grade != null && grade.status == 'retest';
+    }
+
+    function wordLabGradeSequence(next, previous) {
+      let secondOpen = wordLabIsRetest(next.first);
+      let thirdOpen = secondOpen && wordLabIsRetest(next.second);
+      let fourthOpen = thirdOpen && wordLabIsRetest(next.get('third', null));
+      let fifthOpen = fourthOpen && wordLabIsRetest(next.get('fourth', null));
+      let secondPrevious = previous.get('second', null);
+      let thirdPrevious = previous.get('third', null);
+      let fourthPrevious = previous.get('fourth', null);
+      let fifthPrevious = previous.get('fifth', null);
+      return (next.second == secondPrevious || secondOpen || (next.second == null && secondPrevious != null && !secondOpen))
+        && (next.get('third', null) == thirdPrevious || thirdOpen || (next.get('third', null) == null && thirdPrevious != null && !thirdOpen))
+        && (next.get('fourth', null) == fourthPrevious || fourthOpen || (next.get('fourth', null) == null && fourthPrevious != null && !fourthOpen))
+        && (next.get('fifth', null) == fifthPrevious || fifthOpen || (next.get('fifth', null) == null && fifthPrevious != null && !fifthOpen));
+    }
+
+    function wordLabPrintStamp(next, previous) {
+      let at = next.get('firstPrintedAt', null);
+      let by = next.get('firstPrintedBy', null);
+      let oldAt = previous.get('firstPrintedAt', null);
+      return (at == oldAt && by == previous.get('firstPrintedBy', null))
+        || (oldAt == null && at == request.time && by == request.auth.uid);
+    }
+
+    function wordLabEnrolled(data) {
+      let student = get(/databases/$(database)/documents/users/$(data.studentId)).data;
+      return student.role == 'student' && data.classId in student.get('classIds', []);
+    }
+
+    match /wordLabScores/{scoreId} {
+      allow get: if exists(/databases/$(database)/documents/wordLabScores/$(scoreId))
+        ? wordLabClass(resource.data.classId)
+        : wordLabClass(wordLabExam(scoreId.split('~')[0]).classId);
+      allow list: if wordLabClass(resource.data.classId);
+      allow create: if wordLabValidScore(scoreId, request.resource.data)
+        && wordLabPrintStamp(request.resource.data, {})
+        && wordLabGradeSequence(request.resource.data, {})
+        && (wordLabEnrolled(request.resource.data)
+          || (request.resource.data.first == null && request.resource.data.get('firstPrintedAt', null) != null));
+      allow update: if wordLabValidScore(scoreId, request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['first', 'second', 'third', 'fourth',
+          'fifth', 'firstPrintedAt', 'firstPrintedBy', 'updatedAt', 'updatedBy'])
+        && wordLabPrintStamp(request.resource.data, resource.data)
+        && wordLabGradeSequence(request.resource.data, resource.data)
+        && (wordLabEnrolled(request.resource.data)
+          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['first', 'second', 'third', 'fourth', 'fifth']));
+      allow delete: if false;
+    }
+
     match /users/{userId} {
       allow read: if isOwner(userId) || canReadUser();
       allow create: if isFullAdmin() || (isOwner(userId)
         && request.resource.data.role == 'student'
         && request.resource.data.get('uid', request.auth.uid) == request.auth.uid
         && request.resource.data.get('adminScope', '') in ['', 'assigned']
+        && request.resource.data.get('wordLabAccess', '') == ''
         && request.resource.data.get('classIds', []) == []
         && request.resource.data.get('grammarAccessMode', 'none') == 'none'
         && request.resource.data.get('grammarObjectPaths', []) == []);
