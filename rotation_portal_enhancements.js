@@ -87,7 +87,7 @@ const VOCABULARY_ARCHIVE_URL = 'https://enoch413.github.io/word-lab/app/?mode=ar
 
 const ADMIN_PORTAL_LABS = {
   'PDF LAB': 'https://enoch413.github.io/pdf-lab/',
-  'MERGER LAB': 'https://merger-lab.nimbler413.chatgpt.site/',
+  'MERGER LAB': 'https://merger-lab-v4.nimbler413.chatgpt.site/',
   'PINPOINT LAB': 'https://enoch413.github.io/pinpoint-lab/'
 }
 
