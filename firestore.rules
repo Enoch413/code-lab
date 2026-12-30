@@ -149,18 +149,44 @@ service cloud.firestore {
             && labels.keys().hasAll([base, next.versionId]));
     }
 
+    function wordLabStudentRemoval(next, previous) {
+      let prevVersions = previous.get('studentVersions', {});
+      let nextVersions = next.get('studentVersions', {});
+      let prevLabels = previous.get('scopeLabels', {});
+      let nextLabels = next.get('scopeLabels', {});
+      return next.diff(previous).affectedKeys().hasOnly([
+          'students', 'studentIds', 'studentVersions', 'scopeLabels', 'updatedAt', 'updatedBy'])
+        && next.students is list && next.students.size() > 0
+        && next.students.size() < previous.students.size()
+        && previous.students.hasAll(next.students)
+        && next.studentIds is list && next.studentIds.size() == next.students.size()
+        && next.studentIds.toSet().size() == next.students.size()
+        && previous.studentIds.hasAll(next.studentIds)
+        && prevVersions is map && nextVersions is map
+        && nextVersions.keys().hasOnly(next.studentIds)
+        && nextVersions.diff(prevVersions).addedKeys().size() == 0
+        && nextVersions.diff(prevVersions).changedKeys().size() == 0
+        && !nextVersions.diff(prevVersions).removedKeys().hasAny(next.studentIds)
+        && prevLabels is map && nextLabels is map
+        && nextLabels.diff(prevLabels).addedKeys().size() == 0
+        && nextLabels.diff(prevLabels).changedKeys().size() == 0
+        && !nextLabels.diff(prevLabels).removedKeys().hasAny(nextVersions.values());
+    }
+
     match /wordLabExams/{examId} {
       allow read: if wordLabClass(resource.data.classId);
       allow create: if wordLabEditClass(request.resource.data.classId)
         && wordLabExamCreate(request.resource.data) && wordLabVersionLinked(examId, request.resource.data);
       allow update: if wordLabEditClass(resource.data.classId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revision', 'versionId', 'scopeLabel',
-          'baseVersionId', 'studentVersions', 'scopeLabels', 'updatedAt', 'updatedBy'])
-        && request.resource.data.revision is int && request.resource.data.revision > resource.data.revision
-        && request.resource.data.revision <= resource.data.revision + resource.data.studentIds.size()
-        && wordLabScopeUpdate(request.resource.data, resource.data)
-        && request.resource.data.scopeLabel is string && request.resource.data.scopeLabel.size() <= 180
-        && wordLabStamp(request.resource.data) && wordLabVersionLinked(examId, request.resource.data);
+        && wordLabStamp(request.resource.data)
+        && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revision', 'versionId', 'scopeLabel',
+            'baseVersionId', 'studentVersions', 'scopeLabels', 'updatedAt', 'updatedBy'])
+          && request.resource.data.revision is int && request.resource.data.revision > resource.data.revision
+          && request.resource.data.revision <= resource.data.revision + resource.data.studentIds.size()
+          && wordLabScopeUpdate(request.resource.data, resource.data)
+          && request.resource.data.scopeLabel is string && request.resource.data.scopeLabel.size() <= 180
+          && wordLabVersionLinked(examId, request.resource.data))
+          || wordLabStudentRemoval(request.resource.data, resource.data));
       allow delete: if wordLabEditClass(resource.data.classId);
 
       match /versions/{versionId} {
